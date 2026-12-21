@@ -182,10 +182,11 @@ func (s *Server) posts(w http.ResponseWriter, r *http.Request) error {
 
 // addForm holds the fields shared by the add form and the candidate chooser.
 type addForm struct {
-	URL   string
-	Title string
-	Tags  string
-	Tier  model.Importance
+	Intervals []tierInterval
+	URL       string
+	Title     string
+	Tags      string
+	Tier      model.Importance
 }
 
 type addPage struct {
@@ -209,6 +210,7 @@ func (s *Server) showAdd(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) renderAdd(w http.ResponseWriter, r *http.Request, status int, data addPage) {
+	data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 	data.layout = s.newLayout(r.Context(), "Add a follow", firstTag(data.Form.Tags))
 	s.page(w, r, status, "add", data)
 }
@@ -380,6 +382,7 @@ type choosePage struct {
 }
 
 func (s *Server) renderChoose(w http.ResponseWriter, r *http.Request, status int, data choosePage) {
+	data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 	data.layout = s.newLayout(r.Context(), "Choose feeds", firstTag(data.Form.Tags))
 	s.page(w, r, status, "choose", data)
 }
@@ -456,11 +459,12 @@ func (s *Server) choose(w http.ResponseWriter, r *http.Request) error {
 }
 
 type editForm struct {
-	Title   string
-	URL     string
-	FeedURL string
-	Tags    string
-	Tier    model.Importance
+	Intervals []tierInterval
+	Title     string
+	URL       string
+	FeedURL   string
+	Tags      string
+	Tier      model.Importance
 }
 
 type editPage struct {
@@ -486,6 +490,7 @@ func (s *Server) showEdit(w http.ResponseWriter, r *http.Request) error {
 		Back:     followLocation(f),
 	}
 	if data.Fragment {
+		data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 		s.fragment(w, http.StatusOK, "editform", data)
 		return nil
 	}
@@ -494,6 +499,7 @@ func (s *Server) showEdit(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) renderEdit(w http.ResponseWriter, r *http.Request, status int, data editPage) {
+	data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 	data.layout = s.newLayout(r.Context(), "Edit "+data.Follow.DisplayTitle(), data.Follow.DisplayTags()[0])
 	s.page(w, r, status, "edit", data)
 }
@@ -645,8 +651,9 @@ type settingsPage struct {
 
 // tierInterval is how often a tier is checked once the limit applies.
 type tierInterval struct {
-	Tier  model.Tier
-	Every string
+	Tier   model.Tier
+	Every  string
+	Latest string
 }
 
 func (s *Server) settings(w http.ResponseWriter, r *http.Request) error {
@@ -698,10 +705,16 @@ func (s *Server) settingsData(ctx context.Context) (settingsPage, error) {
 
 func (p *settingsPage) setIntervals(minInterval time.Duration) {
 	p.MinInterval = poller.FormatInterval(minInterval)
-	p.Intervals = nil
+	p.Intervals = tierIntervals(minInterval)
+}
+
+func tierIntervals(minInterval time.Duration) []tierInterval {
+	var intervals []tierInterval
 	for _, t := range model.Tiers {
-		p.Intervals = append(p.Intervals, tierInterval{t, poller.FormatInterval(poller.EffectiveInterval(t.Importance, minInterval))})
+		base := poller.EffectiveInterval(t.Importance, minInterval)
+		intervals = append(intervals, tierInterval{t, poller.FormatInterval(base), poller.FormatInterval(base + base/2)})
 	}
+	return intervals
 }
 
 func (s *Server) saveInterval(w http.ResponseWriter, r *http.Request) error {

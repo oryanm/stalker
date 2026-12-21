@@ -1,7 +1,31 @@
 // Small behaviours htmx does not cover. The CSP forbids inline handlers, so
-// everything is delegated from the document.
+// page-specific controls are initialized after navigation.
 (function () {
   "use strict";
+  document.documentElement.classList.add("js");
+
+  // Reuse the same links and form submissions on compact screens.
+  document.addEventListener("change", function (e) {
+    var select = e.target;
+    if (select.matches("[data-tier-select]")) {
+      select.closest(".tiers").querySelectorAll(".tier a")[select.selectedIndex].click();
+    } else if (select.matches("[data-sort-select]")) {
+      select.form.querySelectorAll("button")[select.selectedIndex].click();
+    }
+  });
+
+  document.addEventListener("htmx:afterSettle", function (e) {
+    if (e.detail.target !== document.body) return;
+    var alert = document.querySelector(".flash.error");
+    if (alert) {
+      alert.tabIndex = -1;
+      alert.focus({ preventScroll: true });
+      // Boosted navigation scrolls to the top after the settle event.
+      requestAnimationFrame(function () {
+        alert.scrollIntoView({ block: "center" });
+      });
+    }
+  });
 
   // the arrow reflects whether its row's box shows the posts
   function sync(box) {
@@ -93,6 +117,169 @@
 
   // the tuning dial's needle follows the channel being pointed at or focused
   var tuned = null;
+  var currentDial = null;
+  var stations = [];
+
+  function position(station) {
+    return Number(station.getAttribute("x1"));
+  }
+
+  function stationRow(station) {
+    return document.getElementById("follow-" + station.dataset.follow);
+  }
+
+  function jump(row) {
+    var link = row.querySelector("a.title") || row.querySelector(".toggle");
+    link.focus({ preventScroll: true });
+    tune(row);
+    row.querySelector(".head").scrollIntoView({ block: "center" });
+  }
+
+  // A local filter keeps the tier, expanded posts and any unsaved edits intact.
+  function setupFilter(dial) {
+    var panel = document.getElementById("filter");
+    if (!panel) return;
+    var button = document.querySelector(".filter-toggle");
+    var input = panel.querySelector("input");
+    var status = panel.querySelector("[role=status]");
+    var rows = Array.from(document.querySelectorAll(".follows .follow"));
+    var ticks = Array.from(dial.querySelectorAll(".station"));
+
+    function filter() {
+      var query = input.value.trim().toLowerCase();
+      var count = 0;
+      rows.forEach(function (row) {
+        var title = row.querySelector(".head .title");
+        var text = title.textContent + " " + (title.href || "");
+        row.hidden = !text.toLowerCase().includes(query);
+        if (!row.hidden) count++;
+      });
+      status.textContent = count ? count + " of " + rows.length : "No matches";
+      ticks.forEach(function (tick) {
+        tick.classList.toggle("filtered", stationRow(tick).hidden);
+      });
+      updateStations(dial);
+      if (tuned) tuned.classList.remove("tuned");
+      tuned = null;
+      var first = document.querySelector(".follows .follow:not([hidden])");
+      if (first) {
+        tune(stations.length ? stationRow(stations[stations.length - 1]) : first);
+      } else {
+        dial.querySelector("[data-tuned]").textContent = "No matches";
+      }
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      button.setAttribute("aria-expanded", open);
+      if (!open) input.value = "";
+      filter();
+      (open ? input : button).focus();
+    }
+
+    input.addEventListener("input", filter);
+    panel.addEventListener("keydown", function (e) {
+      if (e.isComposing) return;
+      if (e.key === "Enter" && e.target === input) {
+        var first = rows.find(function (row) { return !row.hidden; });
+        if (first) jump(first);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+      }
+    });
+    button.addEventListener("click", function () { setOpen(panel.hidden); });
+    panel.querySelector("[data-clear]").addEventListener("click", function () { setOpen(false); });
+    // History snapshots may have hidden rows but no saved input value.
+    if (!panel.hidden) filter();
+  }
+
+  // Keyboard steps follow chronological order, even when the list is sorted by name.
+  function updateStations(dial) {
+    var scale = dial.querySelector(".scale");
+    stations = Array.from(scale.querySelectorAll(".station:not(.filtered)")).sort(function (a, b) {
+      return position(a) - position(b);
+    });
+    if (!stations.length) {
+      ["tabindex", "role", "aria-label", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"].forEach(function (attr) {
+        scale.removeAttribute(attr);
+      });
+      return;
+    }
+    scale.tabIndex = 0;
+    scale.setAttribute("role", "slider");
+    scale.setAttribute("aria-label", "Choose a follow by latest post. Press Enter to jump.");
+    scale.setAttribute("aria-valuemin", "1");
+    scale.setAttribute("aria-valuemax", stations.length);
+    scale.setAttribute("aria-valuenow", stations.length);
+  }
+
+  function setupScale(dial) {
+    var scale = dial.querySelector(".scale");
+    updateStations(dial);
+    function nearest(e) {
+      var rect = scale.getBoundingClientRect();
+      var x = 1000 * (e.clientX - rect.left) / rect.width;
+      return stations.reduce(function (a, b) {
+        return Math.abs(position(a) - x) < Math.abs(position(b) - x) ? a : b;
+      });
+    }
+    scale.addEventListener("pointermove", function (e) {
+      if (stations.length && e.pointerType === "mouse") tune(stationRow(nearest(e)));
+    });
+    scale.addEventListener("click", function (e) {
+      if (stations.length) jump(stationRow(nearest(e)));
+    });
+    scale.addEventListener("keydown", function (e) {
+      if (!stations.length || e.altKey || e.ctrlKey || e.metaKey) return;
+      var index = Number(scale.getAttribute("aria-valuenow")) - 1;
+      var last = stations.length - 1;
+      switch (e.key) {
+        case "ArrowLeft":
+        case "ArrowDown": index = Math.max(0, index - 1); break;
+        case "ArrowRight":
+        case "ArrowUp": index = Math.min(last, index + 1); break;
+        case "Home": index = 0; break;
+        case "End": index = last; break;
+        case "Enter":
+        case " ": jump(stationRow(stations[index])); break;
+        default: return;
+      }
+      e.preventDefault();
+      tune(stationRow(stations[index]));
+    });
+  }
+
+  // Dragging previews the pointer position. Only release navigates to a new tier.
+  function setupKnob(knob) {
+    var nav = knob.closest(".tiers");
+    var links = nav.querySelectorAll(".tier a");
+    var active = Array.from(links).findIndex(function (link) {
+      return link.hasAttribute("aria-current");
+    });
+    var start, selected, dragged;
+    knob.addEventListener("pointerdown", function (e) {
+      if (!e.isPrimary || e.button !== 0) return;
+      start = e.clientY;
+      selected = active;
+      dragged = false;
+      knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener("pointermove", function (e) {
+      if (!knob.hasPointerCapture(e.pointerId)) return;
+      var steps = Math.round((e.clientY - start) / 22);
+      selected = Math.max(0, Math.min(links.length - 1, active + steps));
+      if (steps) dragged = true;
+      nav.style.setProperty("--i", selected + 1);
+    });
+    knob.addEventListener("pointercancel", function () {
+      nav.style.removeProperty("--i");
+    });
+    knob.addEventListener("click", function (e) {
+      var index = e.detail && dragged ? selected : (active + 1) % links.length;
+      if (index !== active) links[index].click();
+    });
+  }
 
   function tune(row) {
     var dial = document.querySelector("[data-dial]");
@@ -111,7 +298,7 @@
     if (tick) {
       tick.classList.add("tuned");
       // CSSOM writes are not inline style attributes, so the CSP allows them
-      dial.style.setProperty("--needle", String(parseFloat(tick.getAttribute("x1")) / 10));
+      dial.style.setProperty("--needle", String(position(tick) / 10));
     }
     var readout = dial.querySelector("[data-tuned]");
     var title = row.querySelector(".head .title");
@@ -127,6 +314,11 @@
         when.textContent = age.textContent;
         readout.appendChild(when);
       }
+      if (tick) {
+        var scale = dial.querySelector(".scale");
+        scale.setAttribute("aria-valuenow", stations.indexOf(tick) + 1);
+        scale.setAttribute("aria-valuetext", title.textContent + (age ? ", " + age.textContent : ""));
+      }
       readout.className = "readout " + (row.querySelector(".head").className.match(/age-\w/) || [""])[0];
     }
   }
@@ -134,15 +326,30 @@
   // on load the needle sweeps from the left end to the newest station
   function powerOn() {
     var dial = document.querySelector("[data-dial]");
-    if (!dial || dial.dataset.on) {
-      return;
-    }
-    dial.dataset.on = "1";
+    if (dial === currentDial) return;
+    currentDial = dial;
     tuned = null;
+    stations = [];
+    if (!dial) return;
+    var activeTag = document.querySelector(".tag.active");
+    if (activeTag) {
+      var tags = activeTag.closest(".tags");
+      var left = activeTag.getBoundingClientRect().left - tags.getBoundingClientRect().left;
+      tags.scrollLeft += left - (tags.clientWidth - activeTag.clientWidth) / 2;
+    }
+    setupScale(dial);
+    setupFilter(dial);
+    var knob = document.querySelector(".turn");
+    if (knob) setupKnob(knob);
+    var toggle = dial.querySelector(".dial-toggle");
+    toggle.addEventListener("click", function () {
+      toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+    });
     dial.classList.add("sweep");
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        tune(document.querySelector(".follows .follow"));
+        if (!dial.isConnected) return;
+        if (!tuned) tune(stations.length ? stationRow(stations[stations.length - 1]) : document.querySelector(".follows .follow:not([hidden])"));
         setTimeout(function () {
           dial.classList.remove("sweep");
         }, 1300);
@@ -150,7 +357,10 @@
     });
   }
 
-  document.addEventListener("mouseover", function (e) {
+  // Scrolling a station into view can fire mouseover on a different row
+  // under a stationary pointer. Only deliberate movement should retune it.
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || (!e.movementX && !e.movementY)) return;
     var row = e.target.closest && e.target.closest(".follows .follow");
     if (row) {
       tune(row);
@@ -195,6 +405,7 @@
 
   document.addEventListener("DOMContentLoaded", powerOn);
   document.addEventListener("htmx:afterSettle", powerOn);
+  document.addEventListener("htmx:historyRestore", powerOn);
   if (document.readyState !== "loading") {
     powerOn();
   }

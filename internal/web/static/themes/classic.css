@@ -5,26 +5,26 @@
   --paper: #fcfcf3;
   --raised: #ffffff;
   --text: #221a10;
-  --muted: #7a7258;
+  --muted: #665e46;
   --link: #662200;
-  --visited: #aa8844;
+  --visited: #805e30;
   --hover: #007799;
   --rule: #cccc77;
   --border: #ffaa99;
   --tab: #ffddcc;
-  --pink: #ff0099;
+  --pink: #bd006e;
   --on-pink: #ffffff;
-  --title: #997755;
+  --title: #805c3c;
   --badge-text: #fffaf0;
   --h-title: #003333;
-  --h-badge: #118844;
-  --h-post: #4d8a00;
-  --d-title: #007777;
-  --d-badge: #559999;
+  --h-badge: #09703b;
+  --h-post: #386d00;
+  --d-title: #006c6c;
+  --d-badge: #286e6e;
   --d-post: #337799;
-  --m-title: #997755;
-  --m-badge: #b8a07a;
-  --m-post: #9a8a66;
+  --m-title: #805c3c;
+  --m-badge: #796041;
+  --m-post: #756441;
   --spark-recent: #ff0099;
   --spark-recent-fill: #ffc0cb;
   --spark-old: #9999bb;
@@ -57,7 +57,8 @@
     --rule: #1f4d57;
     --border: #1f5a66;
     --tab: #10323a;
-    --pink: #ff3fa8;
+    --pink: #ff64b7;
+    --on-pink: #0b0b1a;
     --title: #b8a58a;
     --badge-text: #0b0b1a;
     --h-title: #9fe3ae;
@@ -174,6 +175,7 @@ main {
 /* tag tabs sit in one pill-shaped segmented control */
 .tags ul {
   display: inline-flex;
+  width: max-content;
   flex-wrap: nowrap;
   gap: 0.2rem;
   padding: 0.25rem;
@@ -186,7 +188,10 @@ main {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.5rem;
+  width: max-content;
+  min-width: 2.5rem;
+  max-width: 14rem;
+  padding-inline: 0.5rem;
   height: 2.5rem;
   border-radius: 999px;
   font-size: 1.3rem;
@@ -195,6 +200,13 @@ main {
   opacity: 0.85;
   filter: saturate(0.8);
   transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
+}
+
+.tag .face {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .tag a:hover,
@@ -273,8 +285,13 @@ main {
 }
 
 .tag-title {
+  grid-area: dial;
   margin: 0;
   font-size: 2rem;
+}
+
+.tiers {
+  grid-area: tiers;
 }
 
 .tier a {
@@ -291,17 +308,14 @@ main {
   color: var(--on-pink);
 }
 
-.tier.unused:not(.active) a {
-  opacity: 0.4;
-}
-
 .count {
   font-size: 0.8rem;
   font-variant: normal;
-  opacity: 0.75;
+  font-weight: normal;
 }
 
 .sort {
+  grid-area: sort;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -402,7 +416,7 @@ main {
   border-radius: 4px;
   background: var(--m-badge);
   color: var(--badge-text);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: bold;
 }
 
@@ -488,7 +502,7 @@ main {
   }
 }
 
-.error {
+.head .error {
   position: relative;
   color: var(--error);
   cursor: help;
@@ -536,12 +550,6 @@ main {
   gap: 0.2rem;
   margin-left: auto;
   font-size: 0.8rem;
-  opacity: 0.55;
-}
-
-.follow:hover .controls,
-.follow:focus-within .controls {
-  opacity: 1;
 }
 
 .controls a {
@@ -661,7 +669,7 @@ main {
 .post .age {
   margin-left: 0.35rem;
   color: var(--m-post);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .post.age-h .age {
@@ -979,6 +987,23 @@ kbd {
   display: inline;
 }
 
+@media (min-width: 40.01rem) {
+  .top {
+    flex-wrap: nowrap;
+  }
+}
+
+/* The active tag is already visible directly above the narrow tier selector. */
+@media (max-width: 48rem) {
+  .bar .tag-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+
 /* narrow screens */
 
 @media (max-width: 40rem) {
@@ -1010,22 +1035,12 @@ kbd {
     box-shadow: none;
   }
 
-  .controls {
-    opacity: 1;
-    margin-left: 0;
-    flex-basis: 100%;
+  .head .title {
+    flex: 1 1 calc(100% - 11rem);
   }
 
-  .latest {
-    white-space: normal;
-  }
-
-  .latest .post {
-    display: block;
-  }
-
-  .latest .post + .post::before {
-    content: none;
+  .tag-title {
+    font-size: 1.2rem;
   }
 }
 

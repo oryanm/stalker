@@ -31,7 +31,7 @@
   // every place j and k stop: each follow, then the posts of its box when that is open
   function stops() {
     var out = [];
-    document.querySelectorAll(".follows .follow").forEach(function (row) {
+    document.querySelectorAll(".follows .follow:not([hidden])").forEach(function (row) {
       out.push(anchor(row));
       var box = boxOf(row);
       if (box.dataset.open === "posts") {
@@ -45,7 +45,7 @@
 
   function cursorRow() {
     var el = document.activeElement;
-    return (el && el.closest && el.closest(".follows .follow")) || null;
+    return (el && el.closest && el.closest(".follows .follow:not([hidden])")) || null;
   }
 
   // the stop the cursor is on; anything else focused in a follow (its edit key, a form) counts as the follow
@@ -75,7 +75,7 @@
   // j/k and the arrows: one stop; J/K: one follow, skipping an open box. With no cursor yet, start on screen.
   function move(by, rows) {
     var list = rows
-      ? Array.prototype.map.call(document.querySelectorAll(".follows .follow"), anchor)
+      ? Array.prototype.map.call(document.querySelectorAll(".follows .follow:not([hidden])"), anchor)
       : stops();
     if (!list.length) {
       return;
@@ -187,7 +187,7 @@
       case "ArrowDown":
       case "ArrowUp":
         // they scroll pages without follows
-        if (!document.querySelector(".follows .follow")) {
+        if (!document.querySelector(".follows .follow:not([hidden])")) {
           return false;
         }
         move(e.key === "ArrowDown" ? 1 : -1, false);
@@ -205,6 +205,14 @@
       case ",":
       case ".":
         return latch(step(".tags .tag", e.key === "." ? 1 : -1, true));
+      case "/": {
+        var input = document.querySelector(".find input");
+        if (!input) return false;
+        if (input.parentElement.hidden) document.querySelector(".filter-toggle").click();
+        input.focus();
+        input.select();
+        return true;
+      }
       case "?":
         help();
         return true;

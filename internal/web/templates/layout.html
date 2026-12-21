@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="{{static "icon/apple-touch-icon.png"}}">
 <link rel="manifest" href="{{static "manifest.json"}}">
 <link rel="stylesheet" href="{{static $theme.CSS}}">
+<link rel="stylesheet" href="{{static "controls.css"}}">
 <script src="{{static "htmx.min.js"}}" defer></script>
 <script src="{{static "htmx-sse.js"}}" defer></script>
 <script src="{{static "app.js"}}" defer></script>
@@ -33,6 +34,7 @@
 <nav class="actions" aria-label="Actions">
 <a class="add" href="{{.AddURL}}" title="Add a follow"><span class="face"><span aria-hidden="true">+</span> Add</span></a>
 <a class="settings" href="/settings"><span class="face">Settings</span></a>
+<button type="button" class="help" data-keys title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-haspopup="dialog">?</button>
 </nav>
 </header>
 <main>
@@ -44,6 +46,7 @@
 <dialog id="keys" class="keys" aria-labelledby="keys-title">
 <h2 id="keys-title">Keyboard shortcuts</h2>
 <dl>
+<div><dt><kbd>/</kbd></dt><dd>Filter the current tier as you type</dd></div>
 <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next or previous follow, or post in an open one</dd></div>
 <div><dt><kbd>J</kbd> <kbd>K</kbd></dt><dd>Next or previous follow</dd></div>
 <div><dt><kbd>Enter</kbd></dt><dd>Open the site or post under the cursor</dd></div>
@@ -51,12 +54,13 @@
 <div><dt><kbd>o</kbd></dt><dd>Open the follow’s newest post</dd></div>
 <div><dt><kbd>e</kbd></dt><dd>Edit the follow</dd></div>
 <div><dt><kbd>r</kbd></dt><dd>Fetch it now</dd></div>
-<div><dt><kbd>Esc</kbd></dt><dd>Close its posts or edit form</dd></div>
+<div><dt><kbd>Esc</kbd></dt><dd>Close posts, edit form or filter</dd></div>
 <div><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous or next tag</dd></div>
 <div><dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>The first to ninth tag</dd></div>
 <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>More or less important tier</dd></div>
 <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
 </dl>
+{{if eq $theme.ID "receiver"}}<p class="hint">Each dial line marks a follow’s latest post. Taller lines mean more posts. Point to preview, click to jump, or focus the scale and use the arrow keys and Enter.</p>{{end}}
 <p class="hint">The arrow keys work like <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> <kbd>h</kbd>.</p>
 <button type="button" data-keys>Close</button>
 </dialog>

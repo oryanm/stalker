@@ -48,7 +48,7 @@
 {{- with .ImportError}}
 <p class="flash error" role="alert">{{.}}</p>
 {{- end}}
-<input type="file" name="file" accept=".opml,.xml,text/x-opml,text/xml,application/xml" required>
+<input type="file" name="file" aria-label="OPML file to import" accept=".opml,.xml,text/x-opml,text/xml,application/xml" required>
 <div class="buttons"><button type="submit">Import</button><span class="htmx-indicator">Importing…</span></div>
 </form>
 

@@ -145,9 +145,18 @@ its latest post. **Classic** is the original Fraidycat-style list and follows yo
 A theme is a single stylesheet over the same HTML: add `internal/web/static/themes/<id>.css` and an entry in the `themes` list
 in `internal/web/theme.go`.
 
+## Finding follows
+
+Press `/` or click the magnifying glass to filter the current tag and tier by follow name or site URL as you type.
+Press Enter to jump to the first match. Escape in the field or **Done** clears the filter. Changing views also resets it.
+
+In Receiver, click the importance knob to advance one tier or drag it up or down. Point at the age scale to preview the
+nearest follow and click to jump to it. With the scale focused, the arrow keys step through follows by date and Enter jumps to the selected row.
+On small screens, use **Dial** to reveal the scale and the two menus to change importance and sort order.
+
 ## Keyboard shortcuts
 
-Press `?` for the list. The cursor is ordinary keyboard focus, so `Cmd+Enter` or `Ctrl+Enter` opens a link in the background.
+Press `?` or use the **?** button for the list. The cursor is ordinary keyboard focus, so `Cmd+Enter` or `Ctrl+Enter` opens a link in the background.
 
 | Key                   | Does                                                         |
 |-----------------------|--------------------------------------------------------------|

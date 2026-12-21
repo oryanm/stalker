@@ -80,7 +80,6 @@
   --search-result-bg: oklch(from var(--editor-bg) calc(l + 0.1) c h);
   --fg: oklch(from var(--editor-bg) calc(l + var(--contrast)) c h);
   --page-bg: oklch(from var(--editor-bg) calc(l - 0.05) c h);
-  --fg-muted: var(--named-arg);
   --keyword: oklch(calc(0.5 + var(--contrast) / 10) var(--base-chroma) var(--main-hue));
   --function-decl: oklch(from var(--keyword) calc(l + 0.15) c h);
   --constant-field: oklch(from var(--keyword) calc(l + 0.1) calc(c + 0.04) h);
@@ -109,8 +108,8 @@
   --slot: oklch(from var(--page-bg) calc(l - 0.05) c h);
   --ink: oklch(from var(--fg) calc(l + 0.1) c h);
   --ink-soft: var(--fg);
-  --ink-faint: oklch(from var(--fg) calc(l - 0.1) c h);
-  --label: var(--fg-muted);
+  --ink-faint: oklch(from var(--fg) calc(l - 0.04) c h);
+  --label: var(--fg);
 
   /* the glass and what glows on it */
   --glass-top: oklch(from var(--page-bg) calc(l - 0.075) c h);
@@ -239,6 +238,12 @@ h3 {
 
 /* ---------- header: wordmark, band keys, actions ---------- */
 
+@media (min-width: 40.01rem) {
+  .faceplate .top {
+    flex-wrap: nowrap;
+  }
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -280,6 +285,7 @@ h3 {
 
 .tags {
   flex: 0 1 auto;
+  overflow-x: auto;
   min-width: 0;
   margin-left: auto;
 }
@@ -293,6 +299,8 @@ h3 {
 
 /* cassette-deck piano keys in a housing; a latched key drops behind the housing lip */
 .tags ul {
+  width: max-content;
+  min-width: 100%;
   display: flex;
   position: relative;
   gap: 3px;
@@ -474,9 +482,11 @@ button:disabled {
   --k-foot: oklch(from var(--editor-bg) calc(l - 0.03) c h);
   display: grid;
   place-items: center;
-  width: 3.6rem;
+  min-width: 3.6rem;
+  width: max-content;
+  max-width: 14rem;
   height: 3.6rem;
-  padding: 0 0 22px;
+  padding: 0 0.75rem 22px;
   border-radius: 2px 2px 0 0;
   /* flat top face, a bright bevel, then the angled front face */
   background: linear-gradient(var(--k-top), var(--k-mid) 62%, var(--k-edge) 62.5%, var(--k-front) 64.5%, var(--k-foot));
@@ -488,6 +498,10 @@ button:disabled {
   cursor: pointer;
   transition: transform 0.09s ease-out;
   user-select: none;
+}
+
+.tag a:focus-visible {
+  outline-offset: -3px;
 }
 
 .tag a:hover {
@@ -517,6 +531,10 @@ button:disabled {
 }
 
 .tag a .face {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   filter: saturate(0.85);
 }
 
@@ -552,12 +570,13 @@ button:disabled {
 /* ---------- the tuning dial ---------- */
 
 .bar {
+  --toolbar-key-size: 1.625rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "dial tiers"
-    "lamps sort";
-  gap: 1.1rem 2.25rem;
+    "dial tiers tiers"
+    "lamps sort filter";
+  gap: 1.1rem 0.75rem;
   align-items: center;
 }
 
@@ -588,13 +607,14 @@ button:disabled {
 
 .dial-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   min-width: 0;
 }
 
 .tag-title {
+  min-width: 0;
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
@@ -607,6 +627,8 @@ button:disabled {
 }
 
 .tag-emoji {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--emoji);
   font-size: 1.3rem;
   filter: drop-shadow(0 0 6px oklch(from var(--glow) l c h / 0.4));
@@ -614,7 +636,7 @@ button:disabled {
 
 .readout {
   min-width: 0;
-  margin: 0;
+  margin: 0 0 0 auto;
   overflow: hidden;
   color: var(--readout);
   font: 500 0.95rem/1.2 var(--sans);
@@ -780,6 +802,11 @@ button:disabled {
   pointer-events: none;
 }
 
+.station.filtered,
+.scale:not([role="slider"]) .needle {
+  display: none;
+}
+
 .dial.sweep .needle {
   transition-duration: 1.2s;
   transition-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
@@ -910,14 +937,6 @@ button:disabled {
 }
 
 /* a position with nothing tuned to it */
-.tier.unused:not(.active) a {
-  opacity: 0.4;
-}
-
-.tier.unused:not(.active) a:hover {
-  opacity: 0.7;
-}
-
 .count {
   margin-left: auto;
   padding-left: 0.75rem;
@@ -931,11 +950,32 @@ button:disabled {
   grid-area: lamps;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 1.3rem;
-  margin: 0 0 0 0.9rem;
+  gap: 0.3rem 1.25rem;
+  margin-left: 0.6rem;
   color: var(--ink-faint);
-  font-size: 0.85rem;
-  text-shadow: var(--engrave);
+  font-size: 0.9rem;
+}
+
+.scale:hover .needle {
+  transition-duration: 0s;
+}
+
+.scale[role="slider"] {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.knob .turn, .knob .turn:hover, .knob .turn:active {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  touch-action: none;
+  cursor: ns-resize;
 }
 
 .lamp {
@@ -987,6 +1027,7 @@ button:disabled {
 }
 
 .sort button {
+  height: var(--toolbar-key-size);
   padding: 0.25rem 0.75rem;
   font-size: 0.85rem;
 }
@@ -1154,7 +1195,7 @@ button:disabled {
   background: linear-gradient(var(--glass-top), var(--glass-bottom));
   box-shadow: var(--well);
   color: var(--lamp-M);
-  font: 600 0.82rem/1.35 var(--narrow);
+  font: 600 0.9rem/1.35 var(--narrow);
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 6px currentColor;
@@ -1253,7 +1294,7 @@ button:disabled {
   }
 }
 
-.error {
+.head .error {
   position: relative;
   order: 4;
   display: inline-grid;
@@ -1299,7 +1340,7 @@ button:disabled {
   align-items: center;
   gap: 0.35rem;
   color: var(--glow);
-  font: 600 0.8rem var(--narrow);
+  font: 600 0.9rem var(--narrow);
 }
 
 .fetching::before {
@@ -1406,7 +1447,7 @@ button:disabled {
 .post .age {
   margin-left: 0.4rem;
   color: var(--ink-M);
-  font: 600 0.8rem var(--narrow);
+  font: 600 0.9rem var(--narrow);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1457,7 +1498,7 @@ button:disabled {
 
 .recent .post {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.35rem 0;
@@ -1557,7 +1598,7 @@ label {
   display: block;
   margin: 1.1rem 0 0.4rem;
   color: var(--label);
-  font: 0.7rem var(--legend);
+  font: 0.77rem var(--legend);
   letter-spacing: 0.07em;
   text-shadow: var(--engrave);
 }
@@ -1585,7 +1626,7 @@ select {
 }
 
 input::placeholder {
-  color: oklch(from var(--fg) l c h / 0.4);
+  color: var(--ink-faint);
   text-shadow: none;
 }
 
@@ -1801,9 +1842,7 @@ details.delete p {
 /* ---------- messages ---------- */
 
 .flash {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
+  display: block;
   margin: 0 0 1rem;
   padding: 0.6rem 0.9rem;
   border-radius: 4px;
@@ -1814,7 +1853,8 @@ details.delete p {
 
 .flash::before {
   content: "";
-  flex: none;
+  display: inline-block;
+  margin-right: 0.6rem;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -2042,23 +2082,94 @@ kbd {
 
 /* ---------- narrower cabinets ---------- */
 
-@media (max-width: 62rem) {
+@media (min-width: 48.01rem) and (max-width: 62rem) {
   .bar {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "dial"
-      "tiers"
-      "sort"
-      "lamps";
+    gap: 1rem 0.5rem;
   }
 
-  .tiers {
-    justify-content: flex-start;
-    padding-left: 0.25rem;
+  .lamps {
+    gap: 0.25rem 0.75rem;
   }
 
-  .sort {
-    justify-content: flex-start;
+  .sort .label {
+    display: none;
+  }
+
+  .m-1h {
+    visibility: hidden;
+  }
+
+  .marks {
+    font-size: 0.55rem;
+  }
+}
+
+@media (min-width: 40.01rem) and (max-width: 48rem) {
+  body {
+    padding: 1rem;
+  }
+
+  .faceplate {
+    padding: 1.25rem;
+  }
+
+  .top {
+    gap: 1rem;
+  }
+
+  .live {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 48rem) {
+  .dial .dial-toggle {
+    height: 2.5rem;
+  }
+
+  .lamps {
+    gap: 0.3rem 0.75rem;
+    margin: 0;
+    justify-content: center;
+  }
+
+  .js .bar:not(:has(.dial-toggle[aria-expanded="true"])) .lamps {
+    display: none;
+  }
+
+  .js .dial .dial-toggle {
+    display: inline-grid;
+    margin-left: auto;
+  }
+
+  .dial-head {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .js .dial:not(:has(.dial-toggle[aria-expanded="true"])) .scale,
+  .js .dial:not(:has(.dial-toggle[aria-expanded="true"])) .readout {
+    display: none;
+  }
+
+  .dial .tag-title {
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tier-name {
+    flex: none;
+  }
+
+  .readout {
+    order: 1;
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .follows {
+    margin-top: 0.75rem;
   }
 }
 
@@ -2077,7 +2188,8 @@ kbd {
   }
 
   .top {
-    gap: 0.9rem;
+    gap: 0.55rem;
+    padding-bottom: 0.7rem;
   }
 
   .live {
@@ -2090,11 +2202,11 @@ kbd {
   }
 
   .actions {
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .actions a {
-    padding: 0.35rem 0.7rem;
+    padding: 0.35rem 0.55rem;
   }
 
   .actions,
@@ -2109,19 +2221,33 @@ kbd {
   }
 
   .tag {
-    flex: 1 1 0;
+    flex: 1 0 auto;
+    max-width: 14rem;
+  }
+
+  .tag a:active,
+  .tag.active a,
+  .tag:active::before,
+  .tag.active::before {
+    transform: translateY(6px);
+  }
+
+  .tags ul::after {
+    height: 6px;
   }
 
   .tag a {
     width: 100%;
+    height: 2.85rem;
+    padding-bottom: 1rem;
   }
 
   .dial {
-    padding: 0.7rem 0.9rem 0.6rem;
+    padding: 0.45rem 0.6rem 0.55rem;
   }
 
   .tag-title {
-    font-size: 1.3rem;
+    font-size: 1.22rem;
   }
 
   .readout {
@@ -2149,8 +2275,12 @@ kbd {
     flex: 1 1 calc(100% - 10.25rem);
   }
 
+  .head {
+    column-gap: 0.45rem;
+  }
+
   .scope {
-    margin-left: 2.9rem;
+    margin-left: 0;
   }
 
   .m-1h {
@@ -2169,22 +2299,6 @@ kbd {
 
   .scope ~ .controls {
     margin-left: auto;
-  }
-
-  .latest {
-    padding-left: 2.9rem;
-    white-space: normal;
-  }
-
-  .latest .post {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .latest .post + .post::before {
-    content: none;
   }
 
   .posts {

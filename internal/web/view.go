@@ -24,12 +24,12 @@ const (
 	sortTitle    = "title"
 )
 
-type sortOption struct{ Value, Label string }
+type sortOption struct{ Value, Label, ShortLabel string }
 
 var sortOptions = []sortOption{
-	{sortRecent, "Recent posts"},
-	{sortFollowed, "Recently followed"},
-	{sortTitle, "A to Z"},
+	{sortRecent, "Recent posts", "Latest"},
+	{sortFollowed, "Recently followed", "Added"},
+	{sortTitle, "A to Z", "A to Z"},
 }
 
 func validSort(v string) bool {
@@ -273,12 +273,13 @@ func (p postView) DisplayTitle() string { return cmp.Or(strings.TrimSpace(p.Titl
 
 // tierSelectData feeds the "tierselect" template.
 type tierSelectData struct {
-	ID       string
-	Selected model.Importance
+	ID        string
+	Selected  model.Importance
+	Intervals []tierInterval
 }
 
-func tierSelect(id string, selected model.Importance) tierSelectData {
-	return tierSelectData{id, selected}
+func tierSelect(id string, selected model.Importance, intervals []tierInterval) tierSelectData {
+	return tierSelectData{id, selected, intervals}
 }
 
 // errorGrace is how long a follow must keep failing before its row shows a

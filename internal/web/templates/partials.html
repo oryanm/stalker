@@ -71,8 +71,8 @@
 {{end}}
 
 {{define "tierselect"}}<select name="tier" id="{{.ID}}">
-{{- range tiers}}
-<option value="{{.Importance}}"{{if eq .Importance $.Selected}} selected{{end}}>{{.Emoji}} {{.Name}}: {{.Description}}</option>
+{{- range .Intervals}}
+<option value="{{.Tier.Importance}}"{{if eq .Tier.Importance $.Selected}} selected{{end}}>{{.Tier.Emoji}} {{.Tier.Name}} · {{.Every}}–{{.Latest}}</option>
 {{- end}}
 </select>{{end}}
 
@@ -91,8 +91,8 @@
 <label for="tags-{{.Follow.ID}}">Tags</label>
 <input id="tags-{{.Follow.ID}}" name="tags" value="{{.Form.Tags}}" placeholder="📹 news">
 <p class="hint">Separate tags with spaces or commas. Untagged follows are listed under 🏠.</p>
-<label for="tier-{{.Follow.ID}}">Importance</label>
-{{template "tierselect" tierSelect (print "tier-" .Follow.ID) .Form.Tier}}
+<label for="tier-{{.Follow.ID}}">Importance (check interval)</label>
+{{template "tierselect" tierSelect (print "tier-" .Follow.ID) .Form.Tier .Form.Intervals}}
 <div class="buttons">
 <button type="submit" class="primary">Save</button>
 {{- if .Fragment}}
@@ -118,8 +118,8 @@
 <label for="add-tags">Tags</label>
 <input id="add-tags" name="tags" value="{{.Tags}}" placeholder="📹 news">
 <p class="hint">Separate tags with spaces or commas. Untagged follows are listed under 🏠.</p>
-<label for="add-tier">Importance</label>
-{{template "tierselect" tierSelect "add-tier" .Tier}}
+<label for="add-tier">Importance (check interval)</label>
+{{template "tierselect" tierSelect "add-tier" .Tier .Intervals}}
 {{end}}
 
 {{define "flash"}}<p class="flash error" role="alert">{{.Message}}</p>{{end}}

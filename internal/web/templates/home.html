@@ -2,7 +2,7 @@
 {{- if .Welcome}}
 <section class="intro">
 <h1>Ready?</h1>
-<p>You don’t follow anything yet.</p>
+<p>Follow blogs, channels and more in one place. Each gets its own row, so a quiet blog stays easy to find on a busy day.</p>
 <p><a class="button primary" href="/add">Add a follow</a></p>
 <p>Or <a href="/settings#import">import an OPML file</a> from Fraidycat or another reader.</p>
 </section>
@@ -12,31 +12,52 @@
 <div class="dial-head">
 <h1 class="tag-title"><span class="tag-emoji">{{.Tag}}</span> <span class="tier-name">{{.Tier.Name}}</span></h1>
 <p class="readout" data-tuned>{{len .Rows}} {{if eq (len .Rows) 1}}follow{{else}}follows{{end}}</p>
+<button type="button" class="dial-toggle" aria-controls="scale" aria-expanded="false">Dial</button>
 </div>
-<div class="scale">
+<div class="scale" id="scale">
 {{dial .Rows}}
 <ol class="marks" aria-hidden="true"><li class="m-1y">1y</li><li class="m-3mo">3mo</li><li class="m-1mo">1mo</li><li class="m-1w">1w</li><li class="m-1d">1d</li><li class="m-1h">1h</li><li class="m-now">now</li></ol>
 <span class="needle" aria-hidden="true"></span>
 </div>
 </div>
 <nav class="tiers" aria-label="Importance">
-<span class="mount" aria-hidden="true"><span class="knob"></span><span class="legend">importance</span></span>
+<span class="mount"><span class="knob"><button type="button" class="turn" title="Drag up or down, or click for the next tier" aria-label="Next importance tier"></button></span><span class="legend">importance</span></span>
+<select class="compact" aria-label="Importance" data-tier-select>
+{{- range .TierTabs}}
+<option value="{{.Tier.Importance}}"{{if .Active}} selected{{end}}>{{.Tier.Name}} ({{.Count}})</option>
+{{- end}}
+</select>
 <ul>
 {{- range .TierTabs}}
 <li class="tier{{if .Active}} active{{end}}{{if not .Count}} unused{{end}}" data-tier="{{.Tier.Importance}}" data-count="{{.Count}}"><a href="{{tierURL $.Tag .Tier.Importance}}" title="{{.Tier.Description}}"{{if .Active}} aria-current="page"{{end}}><span aria-hidden="true">{{.Tier.Emoji}}</span> {{.Tier.Name}}{{if .Count}} <span class="count">{{.Count}}</span>{{end}}</a></li>
 {{- end}}
 </ul>
 </nav>
-<p class="lamps" aria-hidden="true"><span class="lamp age-h">posted in the last 3 days</span><span class="lamp age-d">in the last month</span><span class="lamp age-M">longer ago</span></p>
+<div class="lamps" role="group" aria-label="Latest post">
+<span class="lamp age-h">Last 3 days</span><span class="lamp age-d">4–30 days</span><span class="lamp age-M">Older</span>
+</div>
 <form class="sort" method="post" action="/settings">
 <input type="hidden" name="next" value="{{.Self}}">
+<select class="compact" aria-label="Sort follows by" data-sort-select>
+{{- range sortOptions}}
+<option value="{{.Value}}"{{if eq .Value $.Sort}} selected{{end}}>{{.ShortLabel}}</option>
+{{- end}}
+</select>
 <span class="label">Sort</span>
 {{- range sortOptions}}
 <button type="submit" name="sort" value="{{.Value}}" class="link{{if eq .Value $.Sort}} selected{{end}}"{{if eq .Value $.Sort}} aria-pressed="true"{{end}}>{{.Label}}</button>
 {{- end}}
 </form>
+{{- if .Rows}}
+<button type="button" class="filter-toggle" aria-controls="filter" aria-expanded="false" aria-label="Filter this tier" title="Filter this tier (/)"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg></button>
+{{- end}}
 </div>
 {{- if .Rows}}
+<div class="find" id="filter" role="search" hidden>
+<input type="search" placeholder="Name or URL" aria-label="Filter this tier by name or URL" autocomplete="off">
+<span role="status"></span>
+<button type="button" data-clear>Done</button>
+</div>
 <ol class="follows">
 {{- range .Rows}}
 {{template "row" .}}

@@ -693,7 +693,7 @@ func TestAddForm(t *testing.T) {
 	wantStatus(t, w, http.StatusOK)
 	wantContains(t, w.Body.String(),
 		`name="url" value="https://ex.example"`, `name="tags" value="news"`,
-		`<option value="7" selected>🐇 Occasional: For when I have free time.</option>`)
+		`<option value="7" selected>🐇 Occasional · 4h–6h</option>`)
 
 	// the home tag is implicit, so it is not prefilled
 	w = e.get("/add?tag=" + url.QueryEscape(model.HomeTag) + "&tier=bogus")
@@ -959,7 +959,7 @@ func TestEdit(t *testing.T) {
 		wantStatus(t, w, http.StatusOK)
 		wantContains(t, w.Body.String(), "<html", `name="title" value="" placeholder="Feed title"`,
 			`name="url" type="url" value="https://a.example/"`, `name="feed_url" type="url" value="https://a.example/feed"`,
-			`name="tags" value="x y"`, `<option value="1" selected>🌄 Frequent: Keep just out of view. Nevertheless: beloved.</option>`,
+			`name="tags" value="x y"`, `<option value="1" selected>🌄 Frequent · 1h–1h30m</option>`,
 			`<details class="delete">`, `action="/follows/1/delete"`, `<a href="/?tag=x&amp;tier=1#follow-1">Cancel</a>`)
 	})
 
@@ -1489,4 +1489,30 @@ func TestStoreFailureIs500(t *testing.T) {
 	w := e.get("/")
 	wantStatus(t, w, http.StatusInternalServerError)
 	wantContains(t, w.Body.String(), "Something went wrong.")
+}
+
+func TestFilterStaysWithinTier(t *testing.T) {
+	e := newEnv(t)
+	e.importFraidycat()
+	// A bookmarked search URL should still use normal tag and tier navigation.
+	w := e.get("/?tag=" + url.QueryEscape("📹") + "&tier=7&q=Go")
+	wantStatus(t, w, http.StatusOK)
+	body := w.Body.String()
+	wantContains(t, body, `class="tier active" data-tier="7"`, `aria-controls="filter"`, `type="search"`)
+	wantNotContains(t, body, "All follows", "Search results")
+	if got := len(rowIDs(body)); got != 2 {
+		t.Errorf("got %d follows in Occasional, want 2", got)
+	}
+}
+
+func TestFollowFormsShowEffectiveIntervals(t *testing.T) {
+	e := newEnv(t)
+	e.createFollow(model.Follow{FeedURL: "https://example.org/feed"})
+	wantStatus(t, e.post("/settings/interval", url.Values{"interval": {"3h"}}), http.StatusSeeOther)
+	for _, w := range []*httptest.ResponseRecorder{
+		e.get("/add"), e.get("/follows/1/edit"), e.get("/follows/1/edit", htmxFragment...),
+	} {
+		wantStatus(t, w, http.StatusOK)
+		wantContains(t, w.Body.String(), "Realtime · 3h–4h30m", "Frequent · 3h–4h30m", "Occasional · 4h–6h")
+	}
 }

@@ -21,7 +21,6 @@ func (s *Server) parseTemplates() error {
 		"ageClass":    ageClass,
 		"sparkline":   sparkline,
 		"dial":        dial,
-		"tiers":       func() []model.Tier { return model.Tiers },
 		"sortOptions": func() []sortOption { return sortOptions },
 		"safeURL":     safeURL,
 		"static":      s.staticURL,
