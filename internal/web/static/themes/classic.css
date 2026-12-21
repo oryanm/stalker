@@ -276,6 +276,10 @@ main {
 
 /* tag bar, tiers and sort */
 
+.tuning {
+  display: contents;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -1033,10 +1037,6 @@ kbd {
   .follow:hover,
   .follow:focus-within {
     box-shadow: none;
-  }
-
-  .head .title {
-    flex: 1 1 calc(100% - 11rem);
   }
 
   .tag-title {

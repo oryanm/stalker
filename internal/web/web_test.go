@@ -617,10 +617,14 @@ func TestHomeRows(t *testing.T) {
 		`<li class="post age-M"><a href="https://fresh.example/3"`,
 		`hx-post="/follows/1/refresh" hx-target="closest .summary"`,
 		`<a class="toggle" href="/follows/1/posts" hx-get="/follows/1/posts" hx-target="#posts-1"`,
-		`aria-controls="posts-1" aria-expanded="false"`,
+		`data-toggle="posts" aria-controls="posts-1" aria-expanded="false"`,
+		`data-toggle="edit" aria-controls="posts-1" aria-expanded="false"`,
+		`Recent posts for Fresh Blog</span>`, `Edit Fresh Blog</span>`, `Refresh Fresh Blog</span>`,
+		`class="station-picker" role="group" aria-label="Choose a follow" hidden`,
 		`hx-get="/follows/1/edit" hx-target="#posts-1"`,
 		`<div class="posts" id="posts-1"></div>`,
 		`<li id="follow-2" class="follow age-M">`,
+		`<span class="age" title="Latest post" data-short="14w">Jun 16</span>`,
 		`<svg class="spark spark-old spark-short"`,
 		`<li id="follow-3" class="follow">`,
 		`<span class="error" tabindex="0" title="Last fetch failed: HTTP 404 &lt;b&gt;&#34;gone&#34;&lt;/b&gt;">`,
@@ -1113,7 +1117,8 @@ func TestRefresh(t *testing.T) {
 	wantStatus(t, w, http.StatusOK)
 	body := w.Body.String()
 	wantNotContains(t, body, "<html", `<li id="follow-`)
-	wantContains(t, body, `<div class="head age-h">`, ">After</a>", `<span class="age" title="Latest post">5m</span>`, "New post")
+	wantContains(t, body, `<div class="head age-h">`, ">After</a>", `<span class="age" title="Latest post">5m</span>`, "New post",
+		`Edit After</span>`, `Refresh After</span>`)
 	if fetched, _ := e.fetcher.calls(); !slices.Equal(fetched, []int64{f.ID}) {
 		t.Errorf("fetched %v", fetched)
 	}

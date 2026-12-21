@@ -574,9 +574,18 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "dial tiers tiers"
+    "tuning tuning tuning"
     "lamps sort filter";
   gap: 1.1rem 0.75rem;
+  align-items: center;
+}
+
+.tuning {
+  grid-area: tuning;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "dial tiers";
+  gap: 1.25rem;
   align-items: center;
 }
 
@@ -624,6 +633,10 @@ button:disabled {
   letter-spacing: 0.02em;
   text-shadow: 0 0 10px oklch(from var(--glow) l c h / 0.5), 0 0 2px oklch(from var(--display) l c h / 0.5);
   white-space: nowrap;
+}
+
+.tier-name {
+  flex: none;
 }
 
 .tag-emoji {
@@ -956,6 +969,64 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+/* Keep ambiguous choices next to the scale without moving the follow list. */
+.station-picker {
+  position: absolute;
+  z-index: 4;
+  inset: 100% 0 auto;
+  padding: 0.4rem 0.8rem 0.6rem;
+  border-radius: 0 0 5px 5px;
+  background: var(--glass-bottom);
+  box-shadow: 0 0 0 4px var(--slot), 0 12px 24px #0009;
+}
+
+.picker-head, .picker-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.picker-head {
+  color: var(--display);
+}
+
+@media (max-width: 48rem), (any-pointer: coarse) {
+  .picker-head button {
+    min-height: 2.75rem;
+  }
+}
+
+.picker-list {
+  max-height: min(15rem, 32vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.picker-list button {
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--cap-bottom);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--readout);
+  text-align: start;
+  overflow-wrap: anywhere;
+  outline-offset: -2px;
+}
+
+.picker-list button:focus {
+  background: var(--cap-bottom);
+}
+
+.picker-list .age {
+  flex: none;
+  color: var(--print);
+}
+
 .scale:hover .needle {
   transition-duration: 0s;
 }
@@ -1063,6 +1134,12 @@ button:disabled {
   box-shadow: 0 0 6px 1px oklch(from var(--pointer) l c h / 0.75);
   opacity: 0;
   transition: opacity 0.2s;
+}
+
+@media (max-width: 48rem), (any-pointer: coarse) {
+  .follow::before {
+    top: 1.4rem;
+  }
 }
 
 .follow.tuned::before {
@@ -1378,8 +1455,8 @@ button:disabled {
 
 .controls .edit,
 .controls .link {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
   color: var(--ink-soft);
   --key-up: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--cap-side), 0 2px 0 var(--cap-side),
@@ -2095,6 +2172,21 @@ kbd {
     display: none;
   }
 
+  .dial-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .readout {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .scale {
+    height: 3.75rem;
+  }
+
   .m-1h {
     visibility: hidden;
   }
@@ -2123,8 +2215,12 @@ kbd {
 }
 
 @media (max-width: 48rem) {
+  .tuning {
+    display: contents;
+  }
+
   .dial .dial-toggle {
-    height: 2.5rem;
+    height: 2.75rem;
   }
 
   .lamps {
@@ -2158,10 +2254,6 @@ kbd {
     text-overflow: ellipsis;
   }
 
-  .tier-name {
-    flex: none;
-  }
-
   .readout {
     order: 1;
     flex-basis: 100%;
@@ -2170,6 +2262,20 @@ kbd {
 
   .follows {
     margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .head {
+    margin-inline: -0.5rem;
+  }
+
+  /* Set the lamp on the avatar corner to leave space for the name. */
+  .head::before {
+    position: absolute;
+    left: 2.8rem;
+    bottom: 0.125rem;
+    z-index: 1;
   }
 }
 
@@ -2270,19 +2376,6 @@ kbd {
     left: -0.35rem;
   }
 
-  /* title and age take the first line; the trace and keys drop to the second */
-  .head .title {
-    flex: 1 1 calc(100% - 10.25rem);
-  }
-
-  .head {
-    column-gap: 0.45rem;
-  }
-
-  .scope {
-    margin-left: 0;
-  }
-
   .m-1h {
     color: transparent;
     text-shadow: none;
@@ -2295,10 +2388,6 @@ kbd {
   .sort button {
     padding: 0.25rem 0.6rem;
     font-size: 0.82rem;
-  }
-
-  .scope ~ .controls {
-    margin-left: auto;
   }
 
   .posts {

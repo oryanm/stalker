@@ -34,6 +34,12 @@
   font-size: 0.9rem;
 }
 
+/* Let the tag strip scroll before the header actions can wrap. */
+.actions {
+  flex: none;
+  white-space: nowrap;
+}
+
 .actions .help {
   display: inline-grid;
   place-items: center;
@@ -54,6 +60,19 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
 .flash.error {
   line-height: 1.5;
   scroll-margin-block: 2rem;
+}
+
+/* Only the name truncates. The age and actions stay on the same line. */
+.head {
+  flex-wrap: nowrap;
+}
+
+.head > :not(.title) {
+  flex-shrink: 0;
+}
+
+.head .age {
+  white-space: nowrap;
 }
 
 @media (max-width: 48rem) {
@@ -139,6 +158,15 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
 }
 
 @media (max-width: 48rem), (any-pointer: coarse) {
+  .actions a, .actions .help, .buttons button, .buttons .button, .keys button {
+    min-height: 2.75rem;
+  }
+
+  .actions a {
+    display: inline-grid;
+    place-items: center;
+  }
+
   .controls .edit, .controls .link, .toggle {
     width: 2.75rem;
     height: 2.75rem;
@@ -148,9 +176,117 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
     width: 1.1rem;
     height: 1.1rem;
   }
+
+  .head::before {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .head .icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .head .icon.none {
+    font-size: 1rem;
+  }
+
+  .head .title {
+    font-size: 1.1875rem;
+    line-height: 1.5rem;
+  }
+
+  .head a.title {
+    padding-block: 0.625rem;
+  }
+
+  .head .age {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.625rem;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 48rem) {
+  .head {
+    position: relative;
+    column-gap: 0.45rem;
+  }
+
+  .head .error-text {
+    left: auto;
+    right: -0.5rem;
+    max-width: 65vw;
+    overflow-wrap: anywhere;
+  }
+
+  .head .fetching {
+    position: absolute;
+    right: 0.25rem;
+    top: 0.2rem;
+    font-size: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .head .fetching::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+/* Preserve direct actions before spending space on the activity graph. */
+@media (max-width: 36rem) {
+  .head .scope {
+    display: none;
+  }
+
+  .head .title {
+    flex: 1 1 0;
+  }
+
+  .head .controls {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 27rem) {
+  .head .age[data-short] {
+    font-size: 0;
+  }
+
+  .head .age[data-short]::before {
+    content: attr(data-short) / "";
+    font-size: 1rem;
+  }
+
+  .head, .head .controls {
+    column-gap: 0.3rem;
+  }
+
+  .head .age {
+    padding-inline: 0.25rem;
+  }
 }
 
 @media (max-width: 23rem) {
+  .head .error {
+    position: absolute;
+    top: 0;
+    left: 4.5rem;
+  }
+
+  .head .error-text {
+    left: -2rem;
+    right: auto;
+  }
+
   .bar {
     grid-template-columns: minmax(0, 1fr) 5rem auto;
     gap: 0.375rem;

@@ -151,7 +151,8 @@ Press `/` or click the magnifying glass to filter the current tag and tier by fo
 Press Enter to jump to the first match. Escape in the field or **Done** clears the filter. Changing views also resets it.
 
 In Receiver, click the importance knob to advance one tier or drag it up or down. Point at the age scale to preview the
-nearest follow and click to jump to it. With the scale focused, the arrow keys step through follows by date and Enter jumps to the selected row.
+nearest follow and click to jump to it. When lines overlap, choose a follow from the list under the scale.
+Press Escape to dismiss the list. With the scale focused, the arrow keys step through follows by date and Enter jumps to the selected row.
 On small screens, use **Dial** to reveal the scale and the two menus to change importance and sort order.
 
 ## Keyboard shortcuts

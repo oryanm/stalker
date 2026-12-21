@@ -27,11 +27,10 @@
     }
   });
 
-  // the arrow reflects whether its row's box shows the posts
+  // Edit and recent posts share the same drawer.
   function sync(box) {
-    var open = box.dataset.open === "posts" ? "true" : "false";
-    document.querySelectorAll('[aria-controls="' + box.id + '"]').forEach(function (t) {
-      t.setAttribute("aria-expanded", open);
+    box.closest(".follow").querySelectorAll("[data-toggle]").forEach(function (trigger) {
+      trigger.setAttribute("aria-expanded", trigger.dataset.toggle === box.dataset.open);
     });
   }
 
@@ -65,7 +64,7 @@
 
   // SSE and refresh re-render a row's summary, arrow included
   document.addEventListener("htmx:afterSwap", function (e) {
-    var summary = e.detail && e.detail.target;
+    var summary = (e.detail && e.detail.target) || e.target;
     var row = summary && summary.closest && summary.closest(".follow");
     var box = row && row.querySelector(".posts");
     if (box) {
@@ -86,6 +85,7 @@
     if (box) {
       e.preventDefault();
       close(box);
+      box.closest(".follow").querySelector(".edit").focus();
     }
   });
 
@@ -224,11 +224,86 @@
         return Math.abs(position(a) - x) < Math.abs(position(b) - x) ? a : b;
       });
     }
+    var picker = dial.querySelector(".station-picker");
+    var list = picker.querySelector(".picker-list");
+    var closeButton = picker.querySelector(".picker-head button");
+
+    function dismiss() {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      picker.hidden = true;
+      list.replaceChildren();
+    }
+
+    function outside(e) {
+      if (!picker.contains(e.target)) dismiss();
+    }
+
+    function cancel() {
+      dismiss();
+      scale.focus({ preventScroll: true });
+    }
+
+    // An htmx history snapshot can include dynamically created buttons.
+    dismiss();
+    closeButton.addEventListener("click", cancel);
+    picker.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        cancel();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        var next = e.key === "ArrowUp" ? e.target.previousElementSibling : e.target.nextElementSibling;
+        if (next && next.matches("button")) next.focus();
+        else if (e.target === closeButton) list.firstElementChild.focus();
+      } else {
+        return;
+      }
+      e.preventDefault();
+    });
     scale.addEventListener("pointermove", function (e) {
-      if (stations.length && e.pointerType === "mouse") tune(stationRow(nearest(e)));
+      if (picker.hidden && stations.length && e.pointerType === "mouse") tune(stationRow(nearest(e)));
     });
     scale.addEventListener("click", function (e) {
-      if (stations.length) jump(stationRow(nearest(e)));
+      if (!stations.length) return;
+      var target = nearest(e);
+      // Lines are 2.5 CSS pixels wide, independent of the SVG viewBox.
+      // Give touch a little more tolerance when several lines coincide.
+      var radius = (e.pointerType === "touch" ? 6 : 2.5) * 1000 / scale.getBoundingClientRect().width;
+      var nearby = stations.filter(function (tick) {
+        return Math.abs(position(tick) - position(target)) <= radius;
+      });
+      if (nearby.length === 1) {
+        jump(stationRow(target));
+        return;
+      }
+      // Keep the previewed follow first, including when many timestamps are identical.
+      nearby.sort(function (a, b) {
+        if (a === b) return 0;
+        if (a === target) return -1;
+        if (b === target) return 1;
+        return Math.abs(position(a) - position(target)) - Math.abs(position(b) - position(target));
+      });
+      picker.querySelector("strong").textContent = "Choose a follow (" + nearby.length + ")";
+      list.replaceChildren();
+      nearby.forEach(function (tick) {
+        var row = stationRow(tick);
+        var option = document.createElement("button");
+        option.type = "button";
+        var name = document.createElement("span");
+        name.dir = "auto";
+        name.textContent = row.querySelector(".head .title").textContent;
+        var age = row.querySelector(".head .age");
+        option.append(name, age ? age.cloneNode(true) : "");
+        option.addEventListener("focus", function () { tune(row); });
+        option.addEventListener("click", function () {
+          dismiss();
+          jump(row);
+        });
+        list.appendChild(option);
+      });
+      picker.hidden = false;
+      document.addEventListener("pointerdown", outside);
+      document.addEventListener("focusin", outside);
+      list.firstElementChild.focus();
     });
     scale.addEventListener("keydown", function (e) {
       if (!stations.length || e.altKey || e.ctrlKey || e.metaKey) return;

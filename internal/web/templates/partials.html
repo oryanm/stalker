@@ -10,7 +10,7 @@
 
 {{define "summary"}}{{$f := .Follow -}}
 <div class="head{{with ageClass .LastPost .Now}} {{.}}{{end}}">
-<a class="toggle" href="/follows/{{$f.ID}}/posts" hx-get="/follows/{{$f.ID}}/posts" hx-target="#posts-{{$f.ID}}" hx-swap="innerHTML" data-toggle="posts" aria-controls="posts-{{$f.ID}}" aria-expanded="false" title="Recent posts"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Recent posts</span></a>
+<a class="toggle" href="/follows/{{$f.ID}}/posts" hx-get="/follows/{{$f.ID}}/posts" hx-target="#posts-{{$f.ID}}" hx-swap="innerHTML" data-toggle="posts" aria-controls="posts-{{$f.ID}}" aria-expanded="false" title="Recent posts"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Recent posts for {{$f.DisplayTitle}}</span></a>
 {{- with .Icon}}
 <img class="icon" src="{{.}}" alt="" width="20" height="20" loading="lazy" decoding="async" data-initial="{{$.Initial}}">
 {{- else}}
@@ -22,7 +22,7 @@
 <span class="title" dir="auto">{{$f.DisplayTitle}}</span>
 {{- end}}
 {{- with timeAgo .LastPost .Now}}
-<span class="age" title="Latest post">{{.}}</span>
+<span class="age" title="Latest post"{{with compactAge $.LastPost $.Now}} data-short="{{.}}"{{end}}>{{.}}</span>
 {{- end}}
 {{- with sparkline .Activity .Now}}
 <span class="scope">{{.}}</span>
@@ -34,9 +34,9 @@
 <span class="fetching" title="Fetching now">fetching…</span>
 {{- end}}
 <div class="controls">
-<a class="edit" href="/follows/{{$f.ID}}/edit" hx-get="/follows/{{$f.ID}}/edit" hx-target="#posts-{{$f.ID}}" hx-swap="innerHTML" data-toggle="edit" title="Edit"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10.5 2.5l3 3L6 13l-3.5.5.5-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="visually-hidden">Edit</span></a>
+<a class="edit" href="/follows/{{$f.ID}}/edit" hx-get="/follows/{{$f.ID}}/edit" hx-target="#posts-{{$f.ID}}" hx-swap="innerHTML" data-toggle="edit" aria-controls="posts-{{$f.ID}}" aria-expanded="false" title="Edit"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M10.5 2.5l3 3L6 13l-3.5.5.5-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="visually-hidden">Edit {{$f.DisplayTitle}}</span></a>
 <form class="refresh" method="post" action="/follows/{{$f.ID}}/refresh" hx-post="/follows/{{$f.ID}}/refresh" hx-target="closest .summary" hx-swap="innerHTML" hx-disabled-elt="find button">
-<button type="submit" class="link" title="Fetch now"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Fetch now</span></button>
+<button type="submit" class="link" title="Fetch now"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Refresh {{$f.DisplayTitle}}</span></button>
 </form>
 </div>
 </div>

@@ -65,6 +65,25 @@ func TestTimeAgoUsesNowsLocation(t *testing.T) {
 	}
 }
 
+func TestCompactAge(t *testing.T) {
+	for _, tt := range []struct {
+		ago  time.Duration
+		want string
+	}{
+		{3 * day, ""},
+		{3*day + time.Minute, "3d"},
+		{13 * day, "13d"},
+		{14 * day, "2w"},
+		{364 * day, "52w"},
+		{365 * day, "1y"},
+		{3 * 365 * day, "3y"},
+	} {
+		if got := compactAge(now.Add(-tt.ago), now); got != tt.want {
+			t.Errorf("compactAge(now - %v) = %q, want %q", tt.ago, got, tt.want)
+		}
+	}
+}
+
 func TestAgeClass(t *testing.T) {
 	tests := []struct {
 		ago  time.Duration

@@ -82,6 +82,23 @@ func timeAgo(t, now time.Time) string {
 	}
 }
 
+// compactAge replaces calendar dates on narrow follow rows. Shorter ages
+// already fit, so those keep the regular timeAgo label.
+func compactAge(t, now time.Time) string {
+	mins := minutesBetween(t, now)
+	days := mins / (24 * 60)
+	switch {
+	case t.IsZero() || mins <= 72*60:
+		return ""
+	case days < 14:
+		return strconv.FormatInt(days, 10) + "d"
+	case days < 365:
+		return strconv.FormatInt(days/7, 10) + "w"
+	default:
+		return strconv.FormatInt(days/365, 10) + "y"
+	}
+}
+
 // ageClass is the freshness colour class; the zero time (no posts) gets none.
 func ageClass(t, now time.Time) string {
 	if t.IsZero() {

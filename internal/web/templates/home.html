@@ -8,6 +8,7 @@
 </section>
 {{- else}}
 <div class="bar">
+<div class="tuning">
 <div class="dial" data-dial>
 <div class="dial-head">
 <h1 class="tag-title"><span class="tag-emoji">{{.Tag}}</span> <span class="tier-name">{{.Tier.Name}}</span></h1>
@@ -18,6 +19,10 @@
 {{dial .Rows}}
 <ol class="marks" aria-hidden="true"><li class="m-1y">1y</li><li class="m-3mo">3mo</li><li class="m-1mo">1mo</li><li class="m-1w">1w</li><li class="m-1d">1d</li><li class="m-1h">1h</li><li class="m-now">now</li></ol>
 <span class="needle" aria-hidden="true"></span>
+</div>
+<div class="station-picker" role="group" aria-label="Choose a follow" hidden>
+<div class="picker-head"><strong>Choose a follow</strong><button type="button">Close</button></div>
+<div class="picker-list"></div>
 </div>
 </div>
 <nav class="tiers" aria-label="Importance">
@@ -33,6 +38,7 @@
 {{- end}}
 </ul>
 </nav>
+</div>
 <div class="lamps" role="group" aria-label="Latest post">
 <span class="lamp age-h">Last 3 days</span><span class="lamp age-d">4–30 days</span><span class="lamp age-M">Older</span>
 </div>

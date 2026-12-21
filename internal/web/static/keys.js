@@ -89,7 +89,7 @@
     put(list[Math.max(0, Math.min(list.length - 1, i + by))]);
   }
 
-  // what to focus once a box the keyboard opened has loaded
+  // What to focus once a shortcut's drawer has loaded.
   var pending = null;
 
   function load(row, trigger, open, focus) {
@@ -103,9 +103,14 @@
   }
 
   document.addEventListener("htmx:afterSwap", function (e) {
-    if (pending && e.detail && e.detail.target === pending.box) {
-      put(pending.box.querySelector(pending.focus));
+    var box = e.detail && e.detail.target;
+    if (pending && box === pending.box) {
+      put(box.querySelector(pending.focus));
       pending = null;
+    } else if (box && box.matches(".posts") && document.activeElement.matches(".edit") &&
+        document.activeElement.closest(".follow") === box.closest(".follow")) {
+      // Enter on Edit would otherwise leave Fetch and the headlines ahead of the form.
+      put(box.querySelector(".edit-form input"));
     }
   });
 

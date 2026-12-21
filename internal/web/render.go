@@ -18,6 +18,7 @@ var pageNames = []string{"home", "add", "choose", "edit", "posts", "settings", "
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{
 		"timeAgo":     timeAgo,
+		"compactAge":  compactAge,
 		"ageClass":    ageClass,
 		"sparkline":   sparkline,
 		"dial":        dial,
