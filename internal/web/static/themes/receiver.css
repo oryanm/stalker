@@ -904,9 +904,23 @@ button:disabled {
   margin-left: 7.6%;
   width: 53.5%;
   --scale-height: max(64px, 8.25cqw);
+  --scale-print: url("../tex/scale.webp");
+  --scale-size: 1254 / 44;
   --baseline: calc(var(--scale-height) * 0.41);
   padding-bottom: var(--scale-height);
   color: var(--readout);
+}
+
+/* Lamps behind the plate light the glass from below. */
+.dial::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--glass, -1.15cqw -2.55cqw -0.75cqw);
+  border-radius: 1.1cqw;
+  background: radial-gradient(ellipse 70% 100% at 50% 80%, #2c3d6e80, #1a274b66 55%, #10193226);
+  box-shadow: inset 0 0.5cqw 0.9cqw #0009;
+  pointer-events: none;
 }
 
 .dial .tag-title {
@@ -955,19 +969,28 @@ button:disabled {
   inset: 0;
 }
 
-.scale::before, .scale::after {
+/* The scale is printed on a plate behind the glass. Its image holds the ticks for .marks. */
+.scale::before {
   content: "";
   position: absolute;
-  inset: auto -4% var(--baseline);
-  height: calc(var(--scale-height) * 0.085);
-  background: repeating-linear-gradient(90deg, #f8deb8 0 max(0.095cqw, 0.7px), transparent max(0.095cqw, 0.7px) 0.8cqw);
-  border-bottom: max(0.14cqw, 1px) solid #ffe2b6;
-  opacity: 0.82;
+  inset-inline: calc((100% - 57.735cqw) / 2);
+  bottom: calc(var(--baseline) - 0.14cqw);
+  aspect-ratio: var(--scale-size);
+  background: var(--scale-print) 0 0 / 100% 100%;
+  filter: drop-shadow(0 0.09cqw 0.05cqw #000) drop-shadow(0 0 0.3cqw #ffcf9a40);
 }
 
+/* The stations stand on a lit edge, in the colour of the posts' age along the scale. */
 .scale::after {
-  height: calc(var(--scale-height) * 0.13);
-  background: repeating-linear-gradient(90deg, #ffe5be 0 0.1cqw, transparent 0.1cqw 4cqw);
+  --line: linear-gradient(90deg, #8fd4ff, #c9ebff 22%, #fff4e0 28%, #ffdf96 34% 48%, #e9efb0 53%, #a9f5b4 58%);
+  content: "";
+  position: absolute;
+  inset: auto -4.6% -0.05cqw;
+  height: 3.2cqw;
+  background: var(--line) bottom / 100% max(1px, 0.12cqw) no-repeat,
+    linear-gradient(90deg, #1d86ff, #2f8fe8 20%, #b98a4a 29%, #d98a00 36% 47%, #5f9a28 54%, #16b04a 60%);
+  mask: linear-gradient(90deg, transparent, #000 5% 95%, transparent) intersect,
+    linear-gradient(#000, #000) bottom / 100% max(1px, 0.12cqw) no-repeat, linear-gradient(transparent, #00000005 45%, #00000024);
 }
 
 .stations {
@@ -979,17 +1002,30 @@ button:disabled {
   overflow: visible;
 }
 
+/* A white-hot centre in a coloured spike, with light spilling around it. */
 .station {
-  color: var(--lamp-M);
-  stroke: currentColor;
-  stroke-width: clamp(1.4px, 0.16cqw, 2.2px);
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 2px currentColor);
+  --halo: #1f8bff;
+  fill: #6cc4ff;
 }
 
-.station.age-h { color: var(--lamp-h); }
-.station.age-d { color: var(--lamp-d); }
-.station.tuned { stroke-width: 3px; }
+.station.age-h {
+  --halo: #17c94b;
+  fill: #6bee7f;
+}
+
+.station.age-d {
+  --halo: #ff8a00;
+  fill: #ffb81f;
+}
+
+#spike .spill {
+  fill: var(--halo);
+}
+
+#spike .core {
+  fill: #fff;
+  opacity: 0.8;
+}
 
 .marks {
   position: absolute;
@@ -998,26 +1034,15 @@ button:disabled {
   list-style: none;
   margin: 0;
   padding: 0;
-  color: var(--print);
-  font: 600 max(13px, 1.9cqw)/1 var(--narrow);
-  letter-spacing: 0.015em;
-  text-shadow: 0 0 5px #ffbd6c44, 0 1px 1px #0009;
+  color: #e9d6b8;
+  font: 600 max(13px, 1.9cqw)/1 var(--sans);
+  text-shadow: 0 0.09cqw 0.09cqw #000, 0 0 0.45cqw #ffcf9a59;
 }
 
 .marks li {
   position: absolute;
   inset-block: 0 var(--baseline);
   transform: translateX(-50%);
-}
-
-.marks li::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: max(1px, 0.16cqw);
-  height: 33%;
-  background: var(--print);
 }
 
 .m-1y { left: 0; }
@@ -1028,30 +1053,19 @@ button:disabled {
 .m-1h { left: 92.4%; }
 .m-now { left: 100%; }
 
+/* A moulded pointer in front of the plate, throwing its shadow on it. */
 .needle {
   position: absolute;
-  height: calc(var(--scale-height) * 0.68);
-  bottom: 0;
+  z-index: 1;
+  height: calc(var(--scale-height) * 0.75);
+  aspect-ratio: 40 / 134;
+  bottom: calc(var(--scale-height) * -0.045);
   left: calc(var(--needle, 0) * 1%);
-  transform: translateX(-50%);
-  width: max(1.5px, 0.25cqw);
-  border-radius: 2px;
-  background: linear-gradient(90deg, #ffbe3b, #ff6700 45%, #e44303);
-  box-shadow: 0 0 0.18cqw #ff6d00, 0 0 0.5cqw #f707;
+  transform: translateX(-49%);
+  background: url("../tex/needle.webp") 0 0 / 100% 100%;
+  filter: drop-shadow(0.35cqw 0.25cqw 0.3cqw #000c) drop-shadow(0 0 0.5cqw #ff6d0059);
   transition: left 0.24s ease-out;
   pointer-events: none;
-}
-
-.needle::after {
-  content: "";
-  position: absolute;
-  bottom: -0.05cqw;
-  width: max(8px, 1.45cqw);
-  height: max(8px, 1.45cqw);
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(110deg, #ffbd49, #ff5d00);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 .station.filtered, .scale:not([role="slider"]) .needle {
@@ -1276,6 +1290,9 @@ button:disabled {
     margin-left: 12%;
     width: 76%;
     --scale-height: clamp(56px, 16cqw, 82px);
+    --scale-print: url("../tex/scale-mobile.webp");
+    --scale-size: 700 / 44;
+    --glass: -5.6cqw -7cqw -5cqw;
   }
 
   /* Keep the original bevels and the reflected light at a fixed height.
@@ -1292,11 +1309,9 @@ button:disabled {
 
   .readout { font-size: clamp(16px, 4.6cqw, 22px); letter-spacing: 0.01em; }
   .marks { font-size: clamp(12px, 3.55cqw, 17px); }
-  .needle { width: max(2px, 0.5cqw); }
-  .needle::after { width: max(9px, 2.5cqw); height: max(9px, 2.5cqw); }
   .m-3mo, .m-1h { display: none; }
-  .scale::before, .scale::after { inset-inline: -2.5%; }
-  .scale::before { background: repeating-linear-gradient(90deg, #f8deb8 0 0.75px, transparent 0.75px 1.5cqw); }
+  .scale::before { inset-inline: -2.5%; }
+  .scale::after { inset-inline: -6.5%; height: 6cqw; }
 
   .bar .tuning .tiers {
     position: static;
@@ -2723,24 +2738,16 @@ kbd {
 
 /* The dial's lamp flickers, glows too bright, then settles. */
 .starting .dial::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -1.1cqw -2.3cqw 0.4cqw;
-  border-radius: 1cqw;
-  background: radial-gradient(ellipse 62% 85% at 50% 62%, #ffb45a66, #ff8a2b2e 45%, transparent 78%);
-  opacity: 0;
-  pointer-events: none;
-  animation: surge 1.1s 0.28s ease-out;
+  animation: surge 1.1s 0.28s ease-out backwards;
 }
 
 @keyframes surge {
   0% { opacity: 0; }
-  6% { opacity: 0.7; }
+  6% { opacity: 0.7; background-color: #ff9a3a1f; }
   14% { opacity: 0.1; }
-  25% { opacity: 1; }
+  25% { opacity: 1; background-color: #ff9a3a38; }
   33% { opacity: 0.55; }
-  45% { opacity: 0.9; }
+  45% { opacity: 1; background-color: #ff9a3a2e; }
 }
 
 .starting :is(.readout, .marks),

@@ -5,7 +5,8 @@ cannot stand in for the others. This script takes the straightest key, uses it f
 every slot in both states, and sets the bank in a smaller slot. A second slot, for
 more than five tags, adds a shorter arrow key at each end. Add and Settings get
 narrow keys in a slot of their own. On phones they need another row of housing.
-The cabinet around the housing gets a seamless tile of the same grain.
+The cabinet around the housing gets a seamless tile of the same grain. The dial's
+printed scale and needle come from an earlier drawing of the radio.
 
     uv run --with numpy,scipy,pillow design/receiver/build-plates.py [out-dir]
 
@@ -369,6 +370,51 @@ def add_rows(plate, clean, c):
     return np.concatenate([plate[:y], join * (1 - w) + new[:f] * w, new[f:-f], new[-f:] * (1 - w) + join * w, plate[y + f :]])
 
 
+# Clean runs of small ticks between the big ones, each starting and ending before a tall tick.
+TICKS = [(135, 275), (560, 701), (1011, 1117), (1232, 1371), (387, 495), (781, 889)]
+BIG_TICKS = [317, 528, 744, 977, 1414]
+
+
+def printed(art, x0, x1, rows=44):
+    """Lift the cream print off the glass, with the baseline on the last rows."""
+    part = art[:, x0:x1]
+    # The baseline is not quite level in the drawing.
+    y = np.arange(52, 66)
+    line = np.clip(part[52:66].min(2) - 120, 0, None)
+    base = np.polyval(np.polyfit(np.arange(x1 - x0), (line * y[:, None]).sum(0) / line.sum(0), 1), np.arange(x1 - x0))
+    part = np.stack([[np.interp(np.arange(rows) + b + 2.5 - rows, np.arange(len(part)), part[:, i, j]) for i, b in enumerate(base)] for j in range(3)], 2)
+    part = part.transpose(1, 0, 2)
+    alpha = np.clip((part.min(2) - 45) / 120, 0, 1)[..., None]
+    ink = np.where(alpha > 0.7, part, np.array([233, 214, 184.0]))
+    return np.concatenate([ink, alpha * 255], 2)
+
+
+def dial_scale(width, margin, marks, name):
+    """Print a scale with the big ticks at marks, in percent between the margins."""
+    art = np.asarray(Image.open(HERE / "03-dial.png").convert("RGB")).astype(float)
+    runs = [printed(art, *t) for t in TICKS]
+    out = np.concatenate(runs + runs[2:] + runs[:2], 1)[:, :width]
+    for i, mark in enumerate(marks):
+        x = round(margin + (width - 2 * margin) * mark / 100)
+        big = BIG_TICKS[i % len(BIG_TICKS)]
+        near = out[:-6, x - 7 : x + 8]
+        near[..., 3] = 0
+        tick = printed(art, big - 5, big + 6)
+        out[:, x - 5 : x + 6] = tick
+    save(out, name)
+
+
+def needle():
+    art = np.asarray(Image.open(HERE / "03-dial.png").convert("RGB")).astype(float)
+    x0, y0, w, h, k = 1132, 8, 40, 134, 8
+    yy, xx = (np.mgrid[: h * k, : w * k] + 0.5) / k
+    stem = np.hypot(xx - 19.5, np.minimum(yy - 5.6, 0)) < 3.1
+    side = (yy - 101) / 31
+    foot = (side > 0) & (side < 1) & (np.abs(xx - 19.6) < 1 + 14.6 * side)
+    alpha = ((stem & (yy < 110)) | foot).reshape(h, k, w, k).mean((1, 3))
+    save(np.concatenate([art[y0 : y0 + h, x0 : x0 + w], alpha[..., None] * 255], 2), "needle.webp")
+
+
 def save(img, name):
     im = Image.fromarray(np.clip(img + 0.5, 0, 255).astype("uint8"))
     im.save(OUT / name, quality=90, method=6)
@@ -441,3 +487,6 @@ if __name__ == "__main__":
         cabinet = pool.apply_async(tile)
         pool.map(build, PLATES)
         cabinet.get()
+    dial_scale(1254, 46.4, [0, 15.3, 27.5, 43.5, 64.5, 92.4, 100], "scale.webp")
+    dial_scale(700, 16.7, [0, 27.5, 43.5, 64.5, 100], "scale-mobile.webp")
+    needle()
