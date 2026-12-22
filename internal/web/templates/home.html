@@ -10,11 +10,8 @@
 <div class="bar">
 <div class="tuning">
 <div class="dial" data-dial>
-<div class="dial-head">
 <h1 class="tag-title"><span class="tag-emoji">{{.Tag}}</span> <span class="tier-name">{{.Tier.Name}}</span></h1>
 <p class="readout" data-tuned>{{len .Rows}} {{if eq (len .Rows) 1}}follow{{else}}follows{{end}}</p>
-<button type="button" class="dial-toggle" aria-controls="scale" aria-expanded="false">Dial</button>
-</div>
 <div class="scale" id="scale">
 {{dial .Rows}}
 <ol class="marks" aria-hidden="true"><li class="m-1y">1y</li><li class="m-3mo">3mo</li><li class="m-1mo">1mo</li><li class="m-1w">1w</li><li class="m-1d">1d</li><li class="m-1h">1h</li><li class="m-now">now</li></ol>
@@ -26,7 +23,7 @@
 </div>
 </div>
 <nav class="tiers" aria-label="Importance">
-<span class="mount"><span class="knob"><button type="button" class="turn" title="Drag up or down, or click for the next tier" aria-label="Next importance tier"></button></span><span class="legend">importance</span></span>
+<span class="mount"><span class="knob"></span><button type="button" class="turn" title="Drag up or down, or click for the next tier" aria-label="Next importance tier"></button></span>
 <select class="compact" aria-label="Importance" data-tier-select>
 {{- range .TierTabs}}
 <option value="{{.Tier.Importance}}"{{if .Active}} selected{{end}}>{{.Tier.Name}} ({{.Count}})</option>

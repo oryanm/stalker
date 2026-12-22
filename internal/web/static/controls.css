@@ -49,7 +49,7 @@
   flex: none;
 }
 
-html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
+html:not(.js) .actions .help, html:not(.js) .turn, .compact, .key-print, .tag-pages {
   display: none;
 }
 
@@ -76,24 +76,6 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
 }
 
 @media (max-width: 48rem) {
-  .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
-    grid-template-areas:
-      "dial dial dial"
-      "tiers sort filter";
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .bar:has(.dial-toggle[aria-expanded="true"]) {
-    grid-template-areas: "dial dial dial" "lamps lamps lamps" "tiers sort filter";
-  }
-
-  html:not(.js) .bar {
-    grid-template-areas: "dial dial dial" "lamps lamps lamps" "tiers tiers tiers" "sort sort sort";
-  }
-
   .js .filter-toggle {
     width: 2.75rem;
     height: 2.75rem;
@@ -105,7 +87,7 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
     min-width: 0;
   }
 
-  .js .tiers ul, .js .mount, .js .sort .label, .js .sort button {
+  .js .sort .label, .js .sort button {
     display: none;
   }
 
@@ -285,11 +267,6 @@ html:not(.js) .actions .help, html:not(.js) .mount, .compact, .dial-toggle {
   .head .error-text {
     left: -2rem;
     right: auto;
-  }
-
-  .bar {
-    grid-template-columns: minmax(0, 1fr) 5rem auto;
-    gap: 0.375rem;
   }
 
   .js select.compact {

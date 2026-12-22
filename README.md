@@ -138,9 +138,9 @@ stalker help [command]
 
 ## Themes
 
-Settings has a theme picker. **Receiver** (the default) is a 1970s stereo receiver in the
-[Darcula Forest](https://github.com/oryanm/darcula-forest) colours, with a tuning dial that places each follow at the age of
-its latest post. **Classic** is the original Fraidycat-style list and follows your system's light or dark setting.
+Settings has a theme picker. **Receiver** (the default) looks like a dark 1980s cassette radio.
+The top keys select tags, and the dial places each follow at the age of its latest post.
+**Classic** is the original Fraidycat-style list and follows your system's light or dark setting.
 
 A theme is a single stylesheet over the same HTML: add `internal/web/static/themes/<id>.css` and an entry in the `themes` list
 in `internal/web/theme.go`.
@@ -150,10 +150,13 @@ in `internal/web/theme.go`.
 Press `/` or click the magnifying glass to filter the current tag and tier by follow name or site URL as you type.
 Press Enter to jump to the first match. Escape in the field or **Done** clears the filter. Changing views also resets it.
 
-In Receiver, click the importance knob to advance one tier or drag it up or down. Point at the age scale to preview the
-nearest follow and click to jump to it. When lines overlap, choose a follow from the list under the scale.
+Receiver shows five tag keys at a time, including Home. With more than five tags, swipe the keys or use the arrow buttons
+beside them. An arrow lights up when the selected tag is out of view on that side.
+Each tag opens at its highest populated tier. Click a tier beside the knob, click the knob to advance one tier,
+or drag it up or down. Point at the age scale to preview the nearest follow and click to jump to it.
+When lines overlap, choose a follow from the list under the scale.
 Press Escape to dismiss the list. With the scale focused, the arrow keys step through follows by date and Enter jumps to the selected row.
-On small screens, use **Dial** to reveal the scale and the two menus to change importance and sort order.
+On small screens, Receiver keeps the dial visible and puts the sort options in a menu.
 
 ## Keyboard shortcuts
 

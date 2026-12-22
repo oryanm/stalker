@@ -390,6 +390,19 @@ func TestPublicRoutes(t *testing.T) {
 		{"/static/htmx.min.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
 		{"/static/htmx-sse.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
 		{"/static/app.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
+		{"/static/tex/cassette.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/cassette-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/keys.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/keys-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/keys-paged-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/arrows.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/arrows-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/slot-paged.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/slot-paged-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/stripes.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/graphite.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/joint.svg", http.StatusOK, "image/svg+xml", "no-cache"},
+		{"/static/tex/joint-mobile.svg", http.StatusOK, "image/svg+xml", "no-cache"},
 		{e.srv.staticURL("themes/receiver.css"), http.StatusOK, "text/css; charset=utf-8", "public, max-age=31536000, immutable"},
 		{"/static/themes/classic.css?v=stale", http.StatusOK, "text/css; charset=utf-8", "no-cache"},
 		{"/static/", http.StatusNotFound, "", ""},
@@ -561,13 +574,38 @@ func TestHomeGroupsFraidycatExport(t *testing.T) {
 	})
 }
 
+func TestTagKeys(t *testing.T) {
+	e := newEnv(t)
+	e.createFollow(model.Follow{
+		FeedURL: "https://example.org/music", Tags: []string{"🎧", "audio", "arts", "shows"},
+		Importance: model.Frequent,
+	})
+	// Home occupies the first of the five keys. The legend must not change the tag URL.
+	w := e.get(homeURL("🎧", nil))
+	wantStatus(t, w, http.StatusOK)
+	wantContains(t, w.Body.String(), `data-tag="🎧"><a href="`+homeURL("🎧", nil)+`"`,
+		`<span dir="auto">Music</span>`, `<span dir="auto">Home</span>`)
+	wantNotContains(t, w.Body.String(), `class="tag-pages"`)
+
+	e.createFollow(model.Follow{FeedURL: "https://example.org/more", Tags: []string{"<mix>"}})
+	w = e.get(homeURL("<mix>", nil))
+	wantStatus(t, w, http.StatusOK)
+	body := w.Body.String()
+	wantContains(t, body, `data-page="-1"`, `data-page="1"`, `id="tags"`,
+		`<span dir="auto">&lt;mix&gt;</span>`)
+	wantNotContains(t, body, "<mix>")
+	if n := strings.Count(body, `data-tag="`); n != 6 {
+		t.Errorf("got %d tag links, want 6", n)
+	}
+}
+
 func TestHomeWelcome(t *testing.T) {
 	e := newEnv(t)
 	w := e.get("/")
 	wantStatus(t, w, http.StatusOK)
 	body := w.Body.String()
 	wantContains(t, body, "Ready?", `href="/add"`, `href="/settings#import"`,
-		`<body hx-boost="true" hx-ext="sse" sse-connect="/events">`)
+		`<body hx-boost="true" hx-ext="sse, keep-panel" sse-connect="/events">`)
 	wantNotContains(t, body, `class="tags"`, `class="tiers"`)
 }
 
@@ -636,6 +674,12 @@ func TestHomeRows(t *testing.T) {
 		`<li class="tag age-h active" data-tag="🏠">`,
 	)
 	wantNotContains(t, body, "Not shown inline", `<b>"gone"</b>`, `class="expand"`)
+	// The title and date share the dial with the scale, including before JS loads.
+	_, dial, _ := strings.Cut(body, `<div class="dial" data-dial>`)
+	aboveScale, _, found := strings.Cut(dial, `<div class="scale"`)
+	if !found || !strings.Contains(aboveScale, `class="readout" data-tuned>3 follows</p>`) {
+		t.Error("expected the readout inside the dial above the scale")
+	}
 	if strings.Count(body, `class="fetching"`) != 1 {
 		t.Error("only the fetching follow shows the indicator")
 	}
