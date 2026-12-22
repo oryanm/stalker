@@ -409,7 +409,8 @@
 
   function setupTags() {
     var tags = document.querySelector(".tags");
-    if (!tags || tags === currentTags) return;
+    // Some pages hide the tags. Measuring them there would lose the scroll position.
+    if (!tags || tags === currentTags || !tags.clientWidth) return;
     currentTags = tags;
     latchCurrent();
     tags.scrollLeft = tagScroll * tags.clientWidth;

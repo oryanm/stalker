@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -27 457 97">
+ <defs>
+  <mask id="lines" maskUnits="userSpaceOnUse" x="-40" y="-40" width="500" height="120">
+   <path fill="#fff" d="M-40-40h500V80H-40z"/>
+   <path d="M-40 17h500v2.5H-40zm0 12h500v3.5H-40zm0 12h500v4.5H-40zm0 12h500v5.5H-40z"/>
+  </mask>
+  <clipPath id="k"><path d="M250-9.5h80v79h-80z"/></clipPath>
+ </defs>
+ <g mask="url(#lines)">
+  <g fill="none" stroke="#f0560a" stroke-width="19" transform="skewX(-18)">
+   <path d="M55.5 0h-34q-12 0-12 12v6q0 12 12 12h22q12 0 12 12v6q0 12-12 12h-34"/>
+   <path d="M84-26v95.5M92 0h20.5M92 60h20.5"/>
+   <path d="M139 0h34q12 0 12 12v36q0 12-12 12h-22q-12 0-12-12v-7q0-12 12-12h34"/>
+   <path d="M213.5-26v95.5M249.5-26v95.5"/>
+   <path d="M302.5-10 262 30l40.5 40" clip-path="url(#k)"/>
+   <path d="M370 60h-34q-12 0-12-12V12q0-12 12-12h22q12 0 12 12v7q0 12-12 12h-30"/>
+   <path d="M396.5 69.5V12q0-12 12-12H430"/>
+  </g>
+ </g>
+</svg>

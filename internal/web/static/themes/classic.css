@@ -1098,3 +1098,26 @@ kbd {
   flex-basis: 100%;
   margin: 0 0 0.5rem 1.75rem;
 }
+
+@media (max-width: 23rem) {
+  .top .actions {
+    gap: 0.25rem;
+  }
+
+  .top {
+    column-gap: 0.35rem;
+  }
+
+  .top .brand {
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  .top .actions .help {
+    width: 2.3rem;
+  }
+
+  .top .actions a {
+    padding-inline: 0.35rem;
+  }
+}

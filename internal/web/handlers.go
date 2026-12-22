@@ -212,6 +212,7 @@ func (s *Server) showAdd(w http.ResponseWriter, r *http.Request) error {
 func (s *Server) renderAdd(w http.ResponseWriter, r *http.Request, status int, data addPage) {
 	data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 	data.layout = s.newLayout(r.Context(), "Add a follow", firstTag(data.Form.Tags))
+	data.Action = "add"
 	s.page(w, r, status, "add", data)
 }
 
@@ -384,6 +385,7 @@ type choosePage struct {
 func (s *Server) renderChoose(w http.ResponseWriter, r *http.Request, status int, data choosePage) {
 	data.Form.Intervals = tierIntervals(s.fetch.MinInterval(r.Context()))
 	data.layout = s.newLayout(r.Context(), "Choose feeds", firstTag(data.Form.Tags))
+	data.Action = "add"
 	s.page(w, r, status, "choose", data)
 }
 
@@ -680,7 +682,7 @@ func (s *Server) settingsData(ctx context.Context) (settingsPage, error) {
 	}
 	now := s.now()
 	data := settingsPage{
-		layout: layout{Title: "Settings", AddURL: "/add"},
+		layout: layout{Title: "Settings", AddURL: "/add", Action: "settings"},
 		Sort:   s.sortSetting(ctx),
 		Total:  len(follows),
 		Now:    now,

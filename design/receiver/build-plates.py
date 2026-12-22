@@ -3,7 +3,9 @@
 The artwork draws every key from a slightly different angle, so its pressed key
 cannot stand in for the others. This script takes the straightest key, uses it for
 every slot in both states, and sets the bank in a smaller slot. A second slot, for
-more than five tags, adds a shorter arrow key at each end.
+more than five tags, adds a shorter arrow key at each end. Add and Settings get
+narrow keys in a slot of their own. On phones they need another row of housing.
+The cabinet around the housing gets a seamless tile of the same grain.
 
     uv run --with numpy,scipy,pillow design/receiver/build-plates.py [out-dir]
 
@@ -41,6 +43,8 @@ PLATES = {
         face=(24, 57, 109),  # plain rows of the finished key, then the end of its ridges
         arrow=72,
         paged_tag=261,
+        action=(76, 136),
+        extra=0,
     ),
     "-mobile": dict(
         src="03-shared-housing-mobile.png",
@@ -61,11 +65,13 @@ PLATES = {
         face=(32, 110, 177),
         arrow=70,
         paged_tag=219,  # narrower, so the slot keeps its width and its gap to the edge
+        action=(140, 204),
+        extra=229,  # rows of housing above the tag keys, for the logo and actions
     ),
 }
 ARROW_STEP = 0.85  # arrow key height against a tag key
 
-# Plain housing in the desktop artwork, used to fill both plates.
+# Plain housing in the desktop artwork, used to fill both plates and the cabinet.
 PEBBLE = [(32, 212, 246, 372), (32, 44, 246, 116), (2018, 90, 2126, 372)]
 
 
@@ -85,6 +91,22 @@ def cut(img, at, count, axis, fade=14):
 
 def blur(img, s):
     return gaussian_filter(img, (s, s, 0), mode="nearest")
+
+
+def seam(e):
+    """Mask the right side of the least visible path down through the error e."""
+    c = e.copy()
+    for i in range(1, len(c)):
+        q = np.pad(c[i - 1], 1, constant_values=np.inf)
+        c[i] += np.minimum(np.minimum(q[:-2], q[1:-1]), q[2:])
+    j = int(c[-1].argmin())
+    m = np.ones(e.shape)
+    for i in range(len(c) - 1, -1, -1):
+        m[i, :j] = 0
+        if i:
+            lo = max(j - 1, 0)
+            j = lo + int(c[i - 1, lo : j + 2].argmin())
+    return m
 
 
 def quilt(sources, h, w, rng, block=34, lap=12):
@@ -107,22 +129,28 @@ def quilt(sources, h, w, rng, block=34, lap=12):
             for on, e, axis in ((x, d[:, :lap], 0), (y, d[:lap].T, 1)):
                 if not on:
                     continue
-                c = e.copy()
-                for i in range(1, block):
-                    q = np.pad(c[i - 1], 1, constant_values=np.inf)
-                    c[i] += np.minimum(np.minimum(q[:-2], q[1:-1]), q[2:])
-                j = int(c[-1].argmin())
                 m = np.ones((block, block))
-                for i in range(block - 1, -1, -1):
-                    m[i, :j] = 0
-                    if i:
-                        lo = max(j - 1, 0)
-                        j = lo + int(c[i - 1, lo : j + 2].argmin())
+                m[:, :lap] = seam(e)
                 keep = np.minimum(keep, m if axis == 0 else m.T)
             k = keep[..., None]
             o = out[y : y + block, x : x + block]
             out[y : y + block, x : x + block] = p * k + o * (1 - k)
     return out[:h, :w]
+
+
+def panel_grain():
+    src = np.asarray(Image.open(HERE / PLATES[""]["src"]).convert("RGB")).astype(float)
+    return [unlit(src - blur(src, 9))[b:e, a:d] for a, b, d, e in PEBBLE]
+
+
+def tile(n=768, lap=24):
+    """A square of the panel's grain that repeats without a visible join."""
+    out = quilt(panel_grain(), n + lap, n + lap, np.random.default_rng(3))
+    for _ in range(2):  # join the right edge to the left, then the bottom to the top
+        start, end = out[:, :lap], out[:, n:]
+        m = seam(((start - end) ** 2).sum(2))[..., None]
+        out = np.concatenate([start * m + end * (1 - m), out[:, lap:n]], 1).transpose(1, 0, 2)
+    save(1.25 * out + np.array([44.6, 45.1, 47.9]), "graphite.webp")
 
 
 def unlit(img):
@@ -146,10 +174,8 @@ def clean_plate(art, c, rng):
     near, far = blur(known, 26), blur(known, 110)
     low = (blur(art * known, 26) + 0.02 * blur(art * known, 110)) / (near + 0.02 * far + 1e-9)
     low = blur(low, 8)
-    src = np.asarray(Image.open(HERE / PLATES[""]["src"]).convert("RGB")).astype(float)
-    grain = [unlit(src - blur(src, 9))[b:e, a:d] for a, b, d, e in PEBBLE]
     fill = low.copy()
-    fill[:end] += 1.25 * quilt(grain, end, art.shape[1], rng)
+    fill[:end] += 1.25 * quilt(panel_grain(), end, art.shape[1], rng)
     m = gaussian_filter(hole, 2.5)[..., None]
     m = np.maximum(m, hole[..., None])
     return art * (1 - m) + fill * m
@@ -249,7 +275,7 @@ def narrow(key, w):
     return cut(key, w // 2 - 7, key.shape[1] - w, 1)
 
 
-def arrow_key(key, c, less):
+def plain_key(key, c, width, less):
     """A shorter, narrower key in plain charcoal, without the ridges."""
     lo, hi, end = c["face"]
     k, n = key.copy(), hi - lo
@@ -257,7 +283,7 @@ def arrow_key(key, c, less):
         t = (r - lo) % (2 * n)
         f = max(0, (r - end) / 8)
         k[r] = key[lo + min(t, 2 * n - 1 - t)] * (1 - f) + key[r] * f
-    k = narrow(cut(k, 26, less, 0), c["arrow"])
+    k = narrow(cut(k, 26, less, 0), width)
     v = k @ np.array([0.2, 0.35, 0.45])
     h, w = v.shape
     g = 60 * (v / np.median(v[h // 5 : h // 3, w // 3 : -w // 3])) ** 0.8
@@ -329,6 +355,20 @@ def paged_slot(plate, art, c, h, old_w):
     return img, dict(box=(x, y, w, bh), arrow=(lx + edge - x, sy + 3 - y, aw, ah), keys=(mx + edge, 5 * c["paged_tag"]))
 
 
+def add_rows(plate, clean, c):
+    """Make the housing taller above the tag slot, matching the light at both joins."""
+    y, f, rows = 60, 28, c["extra"]
+    new = clean[90 : 90 + rows + f]
+    light = lambda part: gaussian_filter(part.mean(0), (12, 0), mode="nearest")
+    above = light(plate[y - f : y + f]) - light(new[: 2 * f])
+    below = light(plate[y - 8 : y + 10]) - light(new[-f:])
+    t = np.linspace(0, 1, len(new))[:, None, None]
+    new = new + above * (1 - t) ** 2 + below * t**3
+    w = np.linspace(0, 1, f)[:, None, None]
+    join = plate[y : y + f]
+    return np.concatenate([plate[:y], join * (1 - w) + new[:f] * w, new[f:-f], new[-f:] * (1 - w) + join * w, plate[y + f :]])
+
+
 def save(img, name):
     im = Image.fromarray(np.clip(img + 0.5, 0, 255).astype("uint8"))
     im.save(OUT / name, quality=90, method=6)
@@ -348,17 +388,10 @@ def build(suffix):
     edge = 9
     slot_w, slot_h = 5 * w + 2 * edge, h + 6
     removed = (y1 - y0) - slot_h
-    plate = cut(clean_plate(art, c, rng), c["cut_from"], removed, 0)
+    clean = clean_plate(art, c, rng)
+    plate = cut(clean, c["cut_from"], removed, 0)
     H, W = plate.shape[:2]
     blank = plate.copy()
-    if c["stripes"]:  # their own sprite, since the space beside the slot varies
-        a, b, d, e = c["stripes"]
-        patch = art[b:e, a:d]
-        m = gaussian_filter((patch[..., 0] - patch[..., 2] > 50).astype(float), 0.8)
-        m = np.clip(m * 1.6, 0, 1)[..., None]
-        y, x = np.nonzero(m[..., 0] > 0.5)
-        at = slice(y.min() - 3, y.max() + 4), slice(x.min() - 3, x.max() + 4)
-        save(np.concatenate([patch, m * 255], 2)[at], f"stripes{suffix}.webp")
     sx = (W - slot_w) // 2
     rim, alpha, pad = rim_box(art, c, slot_w, slot_h)
     box = plate[y0 - pad : y0 + slot_h + pad, sx - pad : sx + slot_w + pad]
@@ -372,24 +405,39 @@ def build(suffix):
     for i in range(5):
         box = plate[ky : ky + h, kx + i * w : kx + (i + 1) * w]
         box[:] = up * m + box * (1 - m)
-    save(plate, f"cassette{suffix}.webp")
+    save(add_rows(plate, clean, c) if c["extra"] else plate, f"cassette{suffix}.webp")
     save(np.concatenate([up, down], 1), f"keys{suffix}.webp")
 
     less = h - round(h * ARROW_STEP)
     short = dict(c, press=round(c["press"] * ARROW_STEP), wall=c["wall"] - less)
-    arrow = arrow_key(key, c, less)
+    arrow = plain_key(key, c, c["arrow"], less)
     size = c["arrow"], h - less, top
     save(np.concatenate([cell(arrow, *size), sink(arrow, short, *size)], 1), f"arrows{suffix}.webp")
+
+    aw, ah = c["action"]
+    less = h - ah
+    short = dict(c, press=round(c["press"] * 0.7), wall=c["wall"] - less)
+    action = plain_key(key, c, aw, less)
+    lit = paint_orange(action * np.array([0.35, 0.6, 1.4]), art, c)
+    size = aw, ah, top
+    save(np.concatenate([cell(action, *size), sink(action, short, *size), sink(lit, short, *size)], 1), f"actions{suffix}.webp")
+    rim, alpha, _ = rim_box(art, c, 2 * aw + 2 * edge, ah + 6)
+    save(np.concatenate([rim, alpha * 255], 2), f"slot-actions{suffix}.webp")
+
     if c["paged_tag"] != w:
         k, size = narrow(key, c["paged_tag"]), (c["paged_tag"], h, top)
         lit = paint_orange(k, art, c)
         save(np.concatenate([cell(k, *size), pressed(lit, art, c, *size)], 1), f"keys-paged{suffix}.webp")
     img, paged = paged_slot(blank, art, c, h, slot_w)
     save(img, f"slot-paged{suffix}.webp")
+    paged["box"] = paged["box"][0], paged["box"][1] + c["extra"], *paged["box"][2:]
     print(suffix or "desktop", "paged", paged)
-    print(suffix or "desktop", dict(w=W, h=H, removed=removed, keys=(kx, ky, 5 * w, h), press=c["press"], slot=(sx, y0, slot_w, slot_h)))
+    print(suffix or "desktop", "actions", dict(box=rim.shape[1::-1], key=(edge + 6, 9, aw, ah)))
+    print(suffix or "desktop", dict(w=W, h=H + c["extra"], removed=removed, keys=(kx, ky + c["extra"], 5 * w, h), press=c["press"], slot=(sx, y0 + c["extra"], slot_w, slot_h)))
 
 
 if __name__ == "__main__":
-    with Pool(len(PLATES)) as pool:
+    with Pool(len(PLATES) + 1) as pool:
+        cabinet = pool.apply_async(tile)
         pool.map(build, PLATES)
+        cabinet.get()

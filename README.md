@@ -160,7 +160,7 @@ On small screens, Receiver keeps the dial visible and puts the sort options in a
 
 ## Keyboard shortcuts
 
-Press `?` or use the **?** button for the list. The cursor is ordinary keyboard focus, so `Cmd+Enter` or `Ctrl+Enter` opens a link in the background.
+Press `?` for the list, or use the button in Settings. The cursor is ordinary keyboard focus, so `Cmd+Enter` or `Ctrl+Enter` opens a link in the background.
 
 | Key                   | Does                                                         |
 |-----------------------|--------------------------------------------------------------|

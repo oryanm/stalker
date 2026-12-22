@@ -64,6 +64,7 @@ type layout struct {
 	Title  string
 	Tabs   []tagTab
 	AddURL string
+	Action string // the header link for this page: "add", "settings" or none
 }
 
 // newLayout loads the tag tabs for the header. A store failure only costs the tabs.
