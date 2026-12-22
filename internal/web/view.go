@@ -529,25 +529,38 @@ func dialX(age time.Duration) float64 {
 	return 1000 * (1 - min(u, 1))
 }
 
-// dial renders the tuning dial's stations: one glowing tick per follow at the
-// age of its latest post, taller for busier follows. Built from numbers and
-// constant class names only, so it is safe to mark as template.HTML.
+// dialSpike starts the dial's drawing with the shape that every station uses: a taper
+// with a bright core and light spilling from its foot. The spill is part of the shape
+// because Safari ignores CSS filters inside an SVG.
+const dialSpike = `<svg class="stations" aria-hidden="true">` +
+	`<radialGradient id="spill-fade" cx=".5" cy="1" r=".5" gradientTransform="matrix(1 0 0 2 0 -1)">` +
+	`<stop stop-color="#fff" stop-opacity=".6"/><stop offset=".12" stop-color="#fff" stop-opacity=".36"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/>` +
+	`<stop offset=".6" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` +
+	`<symbol id="spike" viewBox="0 0 10 100" preserveAspectRatio="none" overflow="visible">` +
+	`<mask id="spill" maskUnits="userSpaceOnUse" x="-25" y="-10" width="60" height="112"><path fill="url(#spill-fade)" d="M-25-10h60v112h-60Z"/></mask>` +
+	`<path class="spill" mask="url(#spill)" d="M-25-10h60v112h-60Z"/>` +
+	`<path d="M4.4 1Q5-1 5.6 1L6.8 100H3.2Z"/><path class="core" d="M4.9 14H5.1L6 100H4Z"/></symbol>`
+
+// dial renders the tuning dial's stations: one glowing spike per follow at the
+// age of its latest post, taller and wider for busier follows. Built from numbers
+// and constant class names only, so it is safe to mark as template.HTML.
 func dial(rows []row) template.HTML {
 	peak := 1
 	for _, r := range rows {
 		peak = max(peak, len(r.Activity.Times))
 	}
 	var b strings.Builder
-	b.WriteString(`<svg class="stations" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">`)
+	b.WriteString(dialSpike)
 	for _, r := range rows {
 		last := r.LastPost()
 		if last.IsZero() {
 			continue
 		}
-		x := num(dialX(r.Now.Sub(last)))
-		top := 100 - (30 + 62*math.Sqrt(float64(len(r.Activity.Times))/float64(peak)))
-		fmt.Fprintf(&b, `<line class="station %s" data-follow="%d" x1="%s" x2="%s" y1="100" y2="%s"/>`,
-			ageClass(last, r.Now), r.Follow.ID, x, x, num(top))
+		busy := math.Sqrt(float64(len(r.Activity.Times)) / float64(peak))
+		height := 30 + 62*busy
+		width := 5 + 4*busy
+		fmt.Fprintf(&b, `<use class="station %s" data-follow="%d" href="#spike" x="%s%%" y="%s%%" width="%s" height="%s%%" transform="translate(-%s)"/>`,
+			ageClass(last, r.Now), r.Follow.ID, num(dialX(r.Now.Sub(last))/10), num(100-height), num(width), num(height), num(width/2))
 	}
 	b.WriteString(`</svg>`)
 	return template.HTML(b.String())

@@ -559,9 +559,10 @@ func TestDial(t *testing.T) {
 	}
 	got := string(dial(rows))
 	for _, want := range []string{
-		`<svg class="stations" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">`,
-		`<line class="station age-h" data-follow="7" x1="1000" x2="1000" y1="100" y2="8"/>`,
-		`<line class="station age-M" data-follow="8" `,
+		`<svg class="stations" aria-hidden="true">`,
+		`<symbol id="spike" `,
+		`<use class="station age-h" data-follow="7" href="#spike" x="100%" y="8%" width="9" height="92%" transform="translate(-4.5)"/>`,
+		`<use class="station age-M" data-follow="8" `,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("dial lacks %q:\n%s", want, got)

@@ -120,8 +120,9 @@
   var currentDial = null;
   var stations = [];
 
+  // where a station sits on the scale, in percent
   function position(station) {
-    return Number(station.getAttribute("x1"));
+    return parseFloat(station.getAttribute("x"));
   }
 
   function stationRow(station) {
@@ -219,7 +220,7 @@
     updateStations(dial);
     function nearest(e) {
       var rect = scale.getBoundingClientRect();
-      var x = 1000 * (e.clientX - rect.left) / rect.width;
+      var x = 100 * (e.clientX - rect.left) / rect.width;
       return stations.reduce(function (a, b) {
         return Math.abs(position(a) - x) < Math.abs(position(b) - x) ? a : b;
       });
@@ -265,9 +266,9 @@
     scale.addEventListener("click", function (e) {
       if (!stations.length) return;
       var target = nearest(e);
-      // Lines are 2.5 CSS pixels wide, independent of the SVG viewBox.
+      // The bright part of a spike is about 2.5 CSS pixels wide on every screen.
       // Give touch a little more tolerance when several lines coincide.
-      var radius = (e.pointerType === "touch" ? 6 : 2.5) * 1000 / scale.getBoundingClientRect().width;
+      var radius = (e.pointerType === "touch" ? 6 : 2.5) * 100 / scale.getBoundingClientRect().width;
       var nearby = stations.filter(function (tick) {
         return Math.abs(position(tick) - position(target)) <= radius;
       });
@@ -376,7 +377,7 @@
     if (tick) {
       tick.classList.add("tuned");
       // CSSOM writes are not inline style attributes, so the CSP allows them
-      dial.style.setProperty("--needle", String(position(tick) / 10));
+      dial.style.setProperty("--needle", String(position(tick)));
     }
     var readout = dial.querySelector("[data-tuned]");
     var title = row.querySelector(".head .title");

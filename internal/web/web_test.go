@@ -401,6 +401,9 @@ func TestPublicRoutes(t *testing.T) {
 		{"/static/tex/slot-paged.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-paged-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/actions.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/scale.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/scale-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/needle.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-actions.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
@@ -673,8 +676,8 @@ func TestHomeRows(t *testing.T) {
 		`<span class="error" tabindex="0" title="Last fetch failed: HTTP 404 &lt;b&gt;&#34;gone&#34;&lt;/b&gt;">`,
 		`<span class="fetching"`,
 		// the tuning dial has a station for every follow with posts
-		`<line class="station age-h" data-follow="1" `,
-		`<line class="station age-M" data-follow="2" `,
+		`<use class="station age-h" data-follow="1" `,
+		`<use class="station age-M" data-follow="2" `,
 		// the realtime tab takes the colour of its newest post
 		`<li class="tag age-h active" data-tag="🏠">`,
 	)
