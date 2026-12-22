@@ -611,6 +611,16 @@
     });
   });
 
+  // power.js starts Receiver's switch-on animation. Moving to another page cuts it short,
+  // or everything new on that page would play it again.
+  function started() {
+    document.documentElement.classList.remove("starting");
+  }
+  document.addEventListener("animationend", function (e) {
+    if (e.animationName === "cabinet-lights") started();
+  });
+  document.addEventListener("htmx:beforeHistorySave", started);
+
   document.addEventListener("DOMContentLoaded", powerOn);
   document.addEventListener("htmx:afterSettle", powerOn);
   document.addEventListener("htmx:historyRestore", powerOn);
