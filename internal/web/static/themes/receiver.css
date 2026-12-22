@@ -506,6 +506,7 @@ button:disabled {
 /* The logo and actions sit on the housing, either side of the tag keys. */
 .top:has(+ main .tuning) {
   position: relative;
+  z-index: 2;
   height: 0;
   padding: 0;
 }
@@ -557,7 +558,7 @@ button:disabled {
 .tuning {
   grid-area: tuning;
   position: relative;
-  isolation: isolate;
+  z-index: 1; /* The station picker opens over the list. */
   width: 100%;
   padding: 16.46cqw 0 4.55cqw;
   border-radius: 2.6cqw;
@@ -1363,62 +1364,162 @@ button:disabled {
   font-size: 0.9rem;
 }
 
-/* Keep ambiguous choices next to the scale without moving the follow list. */
+/* Follows whose spikes overlap: a small panel hanging from the spot that was clicked.
+   Its box spans the scale, so the pointer and the panel share the scale's positions. */
 .station-picker {
+  --width: min(21rem, 100% + 2rem);
   position: absolute;
   z-index: 4;
-  inset: 100% 0 auto;
-  padding: 0.4rem 0.8rem 0.6rem;
-  border-radius: 0 0 5px 5px;
-  background: var(--glass-bottom);
-  box-shadow: 0 0 0 4px var(--slot), 0 12px 24px #0009;
+  inset: calc(100% + 0.75rem) 0 auto;
+  pointer-events: none;
+  animation: picker-open 0.16s ease-out;
 }
 
-.picker-head, .picker-list button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-}
-
-.picker-head {
-  color: var(--display);
-}
-
-@media (max-width: 48rem), (any-pointer: coarse) {
-  .picker-head button {
-    min-height: 2.75rem;
+@keyframes picker-open {
+  from {
+    opacity: 0;
+    translate: 0 -0.4rem;
   }
 }
 
+.station-picker::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -0.42rem;
+  left: calc(var(--at) * 1%);
+  width: 0.9rem;
+  height: 0.9rem;
+  translate: -50%;
+  rotate: 45deg;
+  background: #3b3d42;
+  box-shadow: -1px -1px 0 #000, inset 1px 1px 0 #fff4;
+  clip-path: polygon(-20% -20%, 120% -20%, -20% 120%);
+}
+
+.picker-panel {
+  position: relative;
+  width: var(--width);
+  margin-left: clamp(-1rem, var(--at) * 1% - var(--width) / 2, 100% + 1rem - var(--width));
+  padding: 0.35rem 0.5rem 0.5rem;
+  border-radius: 8px;
+  background: linear-gradient(#3b3d42d9, #232529e6 45%, #1a1b1ff0), url("../tex/graphite.webp") 0 0 / 407px;
+  box-shadow: inset 0 1px 1px #fff5, inset 0 -2px 3px #000b, 0 0 0 1px #000, 0 3px 5px #000a, 0 16px 30px #000c;
+  pointer-events: auto;
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.1rem;
+  padding: 0 0.1rem 0.25rem 0.5rem;
+  color: var(--label);
+}
+
+.picker-head strong {
+  font: 600 0.9rem var(--narrow);
+  letter-spacing: 0.03em;
+  text-shadow: var(--engrave);
+}
+
+.picker-head button {
+  width: 1.6rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--ink-soft);
+  --key-up: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--cap-side), 0 2px 0 var(--cap-side),
+    0 3px 0 var(--cap-deep), 0 4px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* The list is glass, like the dial above it. */
 .picker-list {
   max-height: min(15rem, 32vh);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #555960 transparent;
+  border-radius: 5px;
+  background: linear-gradient(115deg, #ffffff14, transparent 32%), linear-gradient(#0b1120, #111a31);
+  box-shadow: inset 0 2px 6px #000, 0 0 0 1px #000, 0 1px 0 1px #fff2;
 }
 
 .picker-list button {
+  --lamp: var(--lamp-M);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   width: 100%;
-  padding: 0.5rem;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.7rem;
   border: 0;
-  border-top: 1px solid var(--cap-bottom);
   border-radius: 0;
   background: none;
-  box-shadow: none;
+  box-shadow: inset 0 1px #ffffff12;
   color: var(--readout);
+  font: 600 1.02rem/1.2 var(--narrow);
+  letter-spacing: 0.015em;
   text-align: start;
+  text-shadow: 0 1px 2px #000;
   overflow-wrap: anywhere;
-  outline-offset: -2px;
+  transform: none;
 }
 
-.picker-list button:focus {
-  background: var(--cap-bottom);
+.picker-list button:first-child {
+  box-shadow: none;
+}
+
+.picker-list .age-h { --lamp: var(--lamp-h); }
+.picker-list .age-d { --lamp: var(--lamp-d); }
+
+.picker-list button::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 1.05rem;
+  border-radius: 2px;
+  background: var(--lamp);
+  box-shadow: 0 0 5px var(--lamp);
+  opacity: 0.55;
 }
 
 .picker-list .age {
   flex: none;
-  color: var(--print);
+  margin-left: auto;
+  color: var(--lamp);
+  font-size: 0.95em;
+}
+
+/* The one the needle is on lights up. */
+.picker-list button:is(:focus, :hover) {
+  background: linear-gradient(90deg, #ff801a3d, #ff801a14 60%, transparent);
+  color: #fff3df;
+}
+
+.picker-list button:focus {
+  outline: none;
+}
+
+.picker-list button:focus-visible {
+  outline: 1px solid #ff9a4a99;
+  outline-offset: -2px;
+}
+
+.picker-list button:focus::before {
+  background: var(--pointer);
+  box-shadow: 0 0 6px 1px #ff780f99;
+  opacity: 1;
+}
+
+@media (max-width: 48rem), (any-pointer: coarse) {
+  .picker-head button {
+    width: 2.75rem;
+    height: 2.4rem;
+  }
+
+  .picker-list button {
+    min-height: 2.75rem;
+  }
 }
 
 .scale:hover .needle {
