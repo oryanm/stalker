@@ -9,7 +9,8 @@
 <link rel="icon" href="{{static "icon/favicon.svg"}}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{static "icon/apple-touch-icon.png"}}">
 <link rel="manifest" href="{{static "manifest.json"}}">
-<link rel="stylesheet" href="{{static $theme.CSS}}">
+{{if eq $theme.ID "receiver"}}<script src="{{static "power.js"}}"></script>
+{{end}}<link rel="stylesheet" href="{{static $theme.CSS}}">
 <link rel="stylesheet" href="{{static "controls.css"}}">
 <script src="{{static "htmx.min.js"}}" defer></script>
 <script src="{{static "htmx-sse.js"}}" defer></script>

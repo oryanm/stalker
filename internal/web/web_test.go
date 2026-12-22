@@ -390,6 +390,7 @@ func TestPublicRoutes(t *testing.T) {
 		{"/static/htmx.min.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
 		{"/static/htmx-sse.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
 		{"/static/app.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
+		{"/static/power.js", http.StatusOK, "text/javascript; charset=utf-8", "no-cache"},
 		{"/static/tex/cassette.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/cassette-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/keys.webp", http.StatusOK, "image/webp", "no-cache"},
@@ -1415,7 +1416,8 @@ func TestTheme(t *testing.T) {
 	wantContains(t, w.Body.String(),
 		`<html lang="en" data-theme="receiver">`,
 		`<meta name="color-scheme" content="dark">`,
-		`<link rel="stylesheet" href="`+e.srv.staticURL("themes/receiver.css")+`">`,
+		`<script src="`+e.srv.staticURL("power.js")+`"></script>
+<link rel="stylesheet" href="`+e.srv.staticURL("themes/receiver.css")+`">`,
 	)
 	w = e.get("/settings")
 	wantContains(t, w.Body.String(),
@@ -1435,6 +1437,7 @@ func TestTheme(t *testing.T) {
 		`<meta name="color-scheme" content="light dark">`,
 		`<link rel="stylesheet" href="`+e.srv.staticURL("themes/classic.css")+`">`,
 	)
+	wantNotContains(t, w.Body.String(), "power.js")
 	wantContains(t, e.get("/settings").Body.String(), `<input type="radio" name="theme" value="classic" checked>`)
 
 	// the choice survives a restart
