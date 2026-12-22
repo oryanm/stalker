@@ -5,8 +5,9 @@ cannot stand in for the others. This script takes the straightest key, uses it f
 every slot in both states, and sets the bank in a smaller slot. A second slot, for
 more than five tags, adds a shorter arrow key at each end. Add and Settings get
 narrow keys in a slot of their own. On phones they need another row of housing.
-The cabinet around the housing gets a seamless tile of the same grain. The dial's
-printed scale and needle come from an earlier drawing of the radio.
+The cabinet around the housing gets a seamless tile of the same grain. The knob gets
+the frames that turn its ridges by one place. The dial's printed scale and needle come
+from an earlier drawing of the radio.
 
     uv run --with numpy,scipy,pillow design/receiver/build-plates.py [out-dir]
 
@@ -19,7 +20,8 @@ from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import affine_transform, gaussian_filter, maximum_filter, zoom
+from scipy.interpolate import CubicSpline
+from scipy.ndimage import affine_transform, gaussian_filter, map_coordinates, maximum_filter, zoom
 
 HERE = pathlib.Path(__file__).parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "../../internal/web/static/tex"
@@ -46,6 +48,16 @@ PLATES = {
         paged_tag=261,
         action=(76, 136),
         extra=0,
+        knob=dict(
+            box=(1428, 297, 263, 264),  # these are pixels of the finished plate
+            cap=(1568.4, 426.7, 76.3),  # centre and radius
+            rim=(1558.4, 428.5, 124.4),
+            # The angle of each groove at its inner end, then at the rim.
+            inner=[2.5, 15.3, 28.3, 41.4, 54.3, 66.6, 79.0, 91.9, 103.9, 116.0, 128.0, 140.3, 153.8, 167.6, 181.2]
+            + [195.1, 208.9, 222.4, 234.6, 246.0, 256.9, 267.4, 277.5, 287.5, 297.6, 307.3, 316.9, 328.1, 338.7, 350.3],
+            outer=[3.3, 15.9, 28.6, 41.4, 54.4, 66.6, 78.9, 91.5, 103.6, 115.5, 127.5, 140.7, 154.1, 167.8, 181.8]
+            + [195.2, 208.5, 221.9, 234.8, 246.1, 256.7, 267.0, 277.1, 287.3, 297.0, 306.9, 317.7, 328.2, 338.6, 350.7],
+        ),
     ),
     "-mobile": dict(
         src="03-shared-housing-mobile.png",
@@ -68,6 +80,15 @@ PLATES = {
         paged_tag=219,  # narrower, so the slot keeps its width and its gap to the edge
         action=(140, 204),
         extra=229,  # rows of housing above the tag keys, for the logo and actions
+        knob=dict(
+            box=(737, 685, 277, 287),
+            cap=(881.7, 827.0, 81.4),
+            rim=(875.8, 827.8, 133.1),
+            inner=[2.8, 15.7, 29.0, 42.3, 55.0, 67.3, 80.0, 92.9, 104.9, 116.7, 128.8, 141.5, 154.9, 168.7, 182.6]
+            + [196.5, 210.0, 223.2, 235.0, 245.9, 256.3, 266.6, 276.5, 286.6, 296.6, 306.2, 316.3, 327.3, 338.5, 350.4],
+            outer=[3.3, 16.1, 28.9, 42.1, 55.4, 67.7, 80.2, 92.8, 104.9, 116.7, 128.8, 141.8, 155.0, 168.8, 182.7]
+            + [196.1, 209.3, 222.6, 234.9, 246.0, 256.3, 266.3, 276.3, 286.3, 296.1, 306.0, 316.8, 327.1, 337.9, 350.5],
+        ),
     ),
 }
 ARROW_STEP = 0.85  # arrow key height against a tag key
@@ -76,9 +97,16 @@ ARROW_STEP = 0.85  # arrow key height against a tag key
 PEBBLE = [(32, 212, 246, 372), (32, 44, 246, 116), (2018, 90, 2126, 372)]
 
 
-def smooth(n):
-    t = np.linspace(0, 1, n)
+KNOB_FRAMES = 12  # one for each degree between two ridges
+
+
+def ease(t):
+    t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def smooth(n):
+    return ease(np.linspace(0, 1, n))
 
 
 def cut(img, at, count, axis, fade=14):
@@ -356,6 +384,66 @@ def paged_slot(plate, art, c, h, old_w):
     return img, dict(box=(x, y, w, bh), arrow=(lx + edge - x, sy + 3 - y, aw, ah), keys=(mx + edge, 5 * c["paged_tag"]))
 
 
+def knob_frames(plate, c):
+    """Turn the ridges by one place while the light, the shadows and the rim stay put.
+
+    The knob is drawn at an angle and its ridges are not evenly spaced, so the picture
+    cannot simply rotate. Each frame slides every ridge along the ring towards the
+    place of the next one and blends it into that ridge as it arrives.
+    """
+    x0, y0, w, h = c["box"]
+    (cx, cy, r), (ox, oy, big) = c["cap"], c["rim"]
+    n = len(c["inner"])
+    pitch = 360 / n
+
+    def angles(marks):
+        extra = np.array(marks) - pitch * np.arange(n)
+        curve = CubicSpline(np.arange(n + 1), np.append(extra, extra[0]), bc_type="periodic")
+        return lambda ridge: pitch * ridge + curve(ridge % n)
+
+    def pick(x, y):
+        return np.stack([map_coordinates(plate[..., i], [y, x], order=3, mode="nearest") for i in range(3)], 2)
+
+    # Find how far out each pixel is, from 0 at the cap to 1 at the rim, and on which ridge.
+    yy, xx = np.mgrid[y0 : y0 + h, x0 : x0 + w].astype(float)
+    out = np.full(xx.shape, 0.7)
+    for _ in range(60):
+        dx, dy = xx - (cx + out * (ox - cx)), yy - (cy + out * (oy - cy))
+        out = np.clip((out + (np.hypot(dx, dy) - r) / (big - r)) / 2, -1.5, 2.5)
+    theta = np.degrees(np.arctan2(dy, dx)) % 360
+    inner, outer = angles(c["inner"]), angles(c["outer"])
+    lean = np.clip((out - 0.42) / 0.54, -0.3, 1.15)
+    angle = lambda ridge: (1 - lean) * inner(ridge) + lean * outer(ridge)
+    ridge = theta / pitch
+    for _ in range(40):
+        ridge = ridge - (angle(ridge) - theta) / pitch
+
+    def slid(by):
+        a = np.radians(angle(ridge + by))
+        reach = r + out * (big - r)
+        return pick(cx + out * (ox - cx) + reach * np.cos(a), cy + out * (oy - cy) + reach * np.sin(a))
+
+    # The cap turns on its own in receiver.css, so take its marker off this picture.
+    a, reach = np.arctan2(yy - cy, xx - cx), np.hypot(yy - cy, xx - cx)
+    off = np.abs((np.degrees(a) + 108 + 180) % 360 - 180)
+    m = (ease((17 - off * np.clip(reach / 50, 0.3, 1)) / 4) * ease((r + 5 - reach) / 4))[..., None]
+    a = a - np.radians(42)
+    still = plate[y0 : y0 + h, x0 : x0 + w] * (1 - m) + pick(cx + reach * np.cos(a), cy + reach * np.sin(a)) * m
+
+    moves = ease((out - 0.06) / 0.22) * ease((1.16 - out) / 0.08)
+    frames = []
+    for t in np.arange(KNOB_FRAMES) / KNOB_FRAMES:
+        b = ease((t - 0.25) / 0.5)
+        turned = slid(-t * moves) * (1 - b) + slid((1 - t) * moves) * b
+        frames.append(np.where(moves[..., None] > 0, turned, still))
+    # Keep the parts that never show plain: under the cap and outside the round clip.
+    corner = np.hypot((xx - x0 + 0.5) / w - 0.5, (yy - y0 + 0.5) / h - 0.5) > 0.51
+    hidden = ease((0.88 * r - reach) / 6)[..., None]
+    plain = still[reach < 0.8 * r].mean(0)
+    frames = [np.where(corner[..., None], 0, f * (1 - hidden) + plain * hidden) for f in frames]
+    return np.concatenate(frames, 1)
+
+
 def add_rows(plate, clean, c):
     """Make the housing taller above the tag slot, matching the light at both joins."""
     y, f, rows = 60, 28, c["extra"]
@@ -415,9 +503,9 @@ def needle():
     save(np.concatenate([art[y0 : y0 + h, x0 : x0 + w], alpha[..., None] * 255], 2), "needle.webp")
 
 
-def save(img, name):
+def save(img, name, quality=90):
     im = Image.fromarray(np.clip(img + 0.5, 0, 255).astype("uint8"))
-    im.save(OUT / name, quality=90, method=6)
+    im.save(OUT / name, quality=quality, method=6)
 
 
 def build(suffix):
@@ -451,7 +539,9 @@ def build(suffix):
     for i in range(5):
         box = plate[ky : ky + h, kx + i * w : kx + (i + 1) * w]
         box[:] = up * m + box * (1 - m)
-    save(add_rows(plate, clean, c) if c["extra"] else plate, f"cassette{suffix}.webp")
+    full = add_rows(plate, clean, c) if c["extra"] else plate
+    save(full, f"cassette{suffix}.webp")
+    save(knob_frames(full, c["knob"]), f"knob{suffix}.webp", 84)
     save(np.concatenate([up, down], 1), f"keys{suffix}.webp")
 
     less = h - round(h * ARROW_STEP)

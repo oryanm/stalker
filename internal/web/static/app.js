@@ -328,7 +328,7 @@
     });
   }
 
-  // Dragging previews the pointer position. Only release navigates to a new tier.
+  // The knob follows a drag and lights the nearest tier. Only release goes to that tier.
   function setupKnob(knob) {
     var nav = knob.closest(".tiers");
     var links = nav.querySelectorAll(".tier a");
@@ -347,13 +347,28 @@
     });
     knob.addEventListener("pointermove", function (e) {
       if (!knob.hasPointerCapture(e.pointerId)) return;
-      var steps = Math.round((e.clientY - start) / 22);
-      selected = Math.max(0, Math.min(links.length - 1, active + steps));
-      if (steps) dragged = true;
-      nav.style.setProperty("--i", selected + 1);
+      var moved = e.clientY - start;
+      if (!dragged) {
+        if (Math.abs(moved) < 4) return; // an unsteady click
+        dragged = true;
+        start += 4 * Math.sign(moved);
+        moved = e.clientY - start;
+      }
+      var at = Math.max(0, Math.min(links.length - 1, active + moved / 22));
+      selected = Math.round(at);
+      nav.classList.add("turning");
+      nav.style.setProperty("--i", at + 1);
+      links.forEach(function (link, index) {
+        link.parentElement.classList.toggle("active", index === selected);
+      });
+    });
+    knob.addEventListener("pointerup", function () {
+      nav.classList.remove("turning");
+      if (dragged) nav.style.setProperty("--i", selected + 1);
     });
     knob.addEventListener("pointercancel", function () {
-      nav.style.removeProperty("--i");
+      nav.classList.remove("turning");
+      latchCurrent();
     });
     knob.addEventListener("click", function (e) {
       active = current();

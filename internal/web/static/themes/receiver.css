@@ -1078,7 +1078,20 @@ button:disabled {
 }
 
 /* Knob and key sprites use pixel rectangles in the two source images.
-   The hit area stays full size around the 85% knob. Only its center turns. */
+   The hit area stays full size around the 85% knob. The cap rotates. The ridges
+   cannot, or their light would turn with them, so 12 frames move them by one ridge,
+   which is 12 degrees, and then repeat. */
+@property --turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --wind {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
 .tiers {
   --i: 1;
   --tier-step: max(24.8px, 3.4cqw);
@@ -1109,8 +1122,20 @@ button:disabled {
 
 .knob {
   inset: 7.5%;
-  --x: 1428;
+  --reach: 8.3cqw;
+  --turn: atan2((var(--i) - 3) * var(--tier-step), var(--reach));
+  --frame: round(down, tan(atan2(mod(var(--turn) + var(--wind), 12deg), 1deg)), 1);
+  background: var(--knob, url("../tex/knob.webp")) calc(100% * var(--frame) / 11) 0 / 1200% 100% no-repeat;
   box-shadow: 0 0.35cqw 0.6cqw #000b;
+  /* A spring that swings 9% past the tier and comes back. */
+  transition: --turn 0.5s linear(
+    0, 0.082, 0.212, 0.365, 0.521, 0.666, 0.792, 0.894, 0.973, 1.028, 1.064, 1.083, 1.089 40%,
+    1.077 46.7%, 1.05 53.3%, 1.025 60%, 1.006 66.7%, 0.996 73.3%, 0.992 81.7%, 0.996 96.7%, 1
+  );
+}
+
+.turning .knob {
+  transition-duration: 0s;
 }
 
 .knob::after {
@@ -1120,11 +1145,11 @@ button:disabled {
   --y: 351;
   --width: 150;
   --height: 150;
-  transform: rotate(calc(106deg + atan2((var(--i) - 3) * var(--tier-step), 8.3cqw)));
-  transition: transform 0.2s cubic-bezier(0.16, 0.8, 0.24, 1.15);
+  transform: rotate(calc(var(--rest, 106deg) + var(--turn) + var(--wind)));
+  mask: radial-gradient(closest-side, #000 92%, #0000 97%); /* The lit rim stays still. */
 }
 
-.tiers::before, .mount, .knob, .knob::after {
+.tiers::before, .mount, .knob::after {
   background: var(--art) calc(100% * var(--x) / (var(--w) - var(--width))) calc(100% * var(--y) / (var(--h) - var(--height))) /
     calc(100% * var(--w) / var(--width)) calc(100% * var(--h) / var(--height)) no-repeat;
 }
@@ -1338,12 +1363,15 @@ button:disabled {
     --width: 277;
     --height: 287;
   }
-  .knob { --x: 737; }
+  .knob {
+    --knob: url("../tex/knob-mobile.webp");
+    --rest: 108deg;
+    --reach: 22cqw;
+  }
   .knob::after {
     --x: 807;
     --y: 750;
     inset: 22% 19.8% 25.65% 25.22%;
-    transform: rotate(calc(108deg + atan2((var(--i) - 3) * var(--tier-step), 22cqw)));
   }
   .tuning .tiers ul { width: 39cqw; height: 100%; }
   .tier a { font-size: clamp(14px, 4.4cqw, 20px); gap: 2.2cqw; }
@@ -2893,12 +2921,12 @@ kbd {
 }
 
 /* The tier lamps are tested from top to bottom while the knob turns up. */
-.starting .knob::after {
+.starting .knob {
   animation: turn-up 0.75s 0.3s cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }
 
 @keyframes turn-up {
-  from { rotate: -75deg; }
+  from { --wind: -75deg; }
 }
 
 .starting .tier {
