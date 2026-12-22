@@ -283,12 +283,14 @@
         if (b === target) return 1;
         return Math.abs(position(a) - position(target)) - Math.abs(position(b) - position(target));
       });
-      picker.querySelector("strong").textContent = "Choose a follow (" + nearby.length + ")";
+      picker.querySelector("strong").textContent = nearby.length + " follows here";
+      picker.style.setProperty("--at", position(target));
       list.replaceChildren();
       nearby.forEach(function (tick) {
         var row = stationRow(tick);
         var option = document.createElement("button");
         option.type = "button";
+        option.className = tick.getAttribute("class").match(/age-\w/)[0];
         var name = document.createElement("span");
         name.dir = "auto";
         name.textContent = row.querySelector(".head .title").textContent;
