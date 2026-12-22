@@ -19,7 +19,7 @@ type theme struct {
 
 // themes lists the selectable themes; the first is the default.
 var themes = []theme{
-	{"receiver", "Receiver", "A 1970s stereo receiver in the Darcula Forest colours, with a tuning dial for your follows.", "dark"},
+	{"receiver", "Receiver", "A dark 1980s cassette radio with tag keys and a tuning dial for your follows.", "dark"},
 	{"classic", "Classic", "The original Fraidycat-style list. Follows your system’s light or dark setting.", "light dark"},
 }
 

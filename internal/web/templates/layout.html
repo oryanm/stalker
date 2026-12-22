@@ -16,17 +16,23 @@
 <script src="{{static "app.js"}}" defer></script>
 <script src="{{static "keys.js"}}" defer></script>
 </head>
-<body hx-boost="true" hx-ext="sse" sse-connect="/events">
+<body hx-boost="true" hx-ext="sse, keep-panel" sse-connect="/events">
 <div class="receiver">
 <div class="faceplate">
 <header class="top">
 <a class="brand" href="/">stalker</a>
 <span class="live" title="Lit while live updates are coming in">live</span>
 {{- with .Tabs}}
-<nav class="tags" aria-label="Tags">
+{{- if gt (len .) 5}}
+<div class="tag-pages">
+<button type="button" data-page="-1" aria-label="Previous tags" aria-controls="tags">‹</button>
+<button type="button" data-page="1" aria-label="Next tags" aria-controls="tags">›</button>
+</div>
+{{- end}}
+<nav class="tags" id="tags" aria-label="Tags">
 <ul>
 {{- range .}}
-<li class="tag{{with .AgeClass}} {{.}}{{end}}{{if .Active}} active{{end}}" data-tag="{{.Tag}}"><a href="{{homeURL .Tag}}" title="{{.Count}} follows"{{if .Active}} aria-current="page"{{end}}><span class="face">{{.Tag}}</span></a></li>
+<li class="tag{{with .AgeClass}} {{.}}{{end}}{{if .Active}} active{{end}}" data-tag="{{.Tag}}"><a href="{{homeURL .Tag}}" title="{{.Tag}} · {{.Count}} follows"{{if .Active}} aria-current="page"{{end}}><span class="face">{{.Tag}}</span>{{template "keyPrint" .Tag}}</a></li>
 {{- end}}
 </ul>
 </nav>
@@ -66,4 +72,31 @@
 </dialog>
 </body>
 </html>
+{{end}}
+
+{{/* Printed legends are presentation only. The original tag remains the URL and data key. */}}
+{{define "keyPrint"}}
+<span class="key-print">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+{{- $label := .}}
+{{- if eq . "🏠"}}{{$label = "Home"}}
+<path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/>
+{{- else if eq . "🎧"}}{{$label = "Music"}}
+<path d="M3 17v-5a9 9 0 0 1 18 0v5"/><rect x="3" y="12" width="5" height="9" rx="1.5"/><rect x="16" y="12" width="5" height="9" rx="1.5"/>
+{{- else if eq . "📷"}}{{$label = "Photos"}}
+<path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/>
+{{- else if eq . "💻"}}{{$label = "Tech"}}
+<path d="M4 4h16v13H4zm-2 16h20M9 9l-2 2 2 2m6-4 2 2-2 2"/>
+{{- else if eq . "📚"}}{{$label = "Books"}}
+<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>
+{{- else if eq . "👨‍💻" "👩‍💻" "🧑‍💻"}}{{$label = "Dev"}}
+<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
+{{- else if eq . "📹"}}{{$label = "Video"}}
+<rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/>
+{{- else}}
+<path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/>
+{{- end}}
+</svg>
+<span dir="auto">{{$label}}</span>
+</span>
 {{end}}

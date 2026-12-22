@@ -329,14 +329,16 @@
   function setupKnob(knob) {
     var nav = knob.closest(".tiers");
     var links = nav.querySelectorAll(".tier a");
-    var active = Array.from(links).findIndex(function (link) {
-      return link.hasAttribute("aria-current");
-    });
-    var start, selected, dragged;
+    var start, active, selected, dragged;
+    function current() {
+      return Array.from(links).findIndex(function (link) {
+        return link.hasAttribute("aria-current");
+      });
+    }
     knob.addEventListener("pointerdown", function (e) {
       if (!e.isPrimary || e.button !== 0) return;
       start = e.clientY;
-      selected = active;
+      selected = active = current();
       dragged = false;
       knob.setPointerCapture(e.pointerId);
     });
@@ -351,6 +353,7 @@
       nav.style.removeProperty("--i");
     });
     knob.addEventListener("click", function (e) {
+      active = current();
       var index = e.detail && dragged ? selected : (active + 1) % links.length;
       if (index !== active) links[index].click();
     });
@@ -398,6 +401,139 @@
     }
   }
 
+  // The tags stay where they were scrolled to. They move only to reveal a newly
+  // selected tag that is out of view, such as one chosen from the keyboard.
+  var tagScroll = 0;
+  var shownTag = null;
+
+  function setupTags() {
+    var tags = document.querySelector(".tags");
+    if (!tags) return;
+    tags.scrollLeft = tagScroll * tags.clientWidth;
+    tags.addEventListener("scroll", function () {
+      tagScroll = tags.scrollLeft / tags.clientWidth;
+      updateTagPages();
+    }, { passive: true });
+    // The first measurement can come before the styles, and a resize changes what fits.
+    new ResizeObserver(updateTagPages).observe(tags);
+    document.querySelectorAll(".tag-pages button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        tags.scrollBy({ left: Number(button.dataset.page) * tags.clientWidth });
+      });
+    });
+  }
+
+  function showActiveTag() {
+    var tag = document.querySelector(".tag.active");
+    if (tag && tag.dataset.tag !== shownTag) {
+      shownTag = tag.dataset.tag;
+      var tags = tag.closest(".tags");
+      var view = tags.getBoundingClientRect();
+      var rect = tag.getBoundingClientRect();
+      if (rect.left < view.left - 1) tags.scrollLeft += rect.left - view.left;
+      else if (rect.right > view.right + 1) tags.scrollLeft += rect.right - view.right;
+    }
+    updateTagPages();
+  }
+
+  // The arrow keys dim at each end of the tags and light up towards a selected tag that is out of view.
+  function updateTagPages() {
+    var tags = document.querySelector(".tags");
+    var tag = document.querySelector(".tag.active");
+    document.querySelectorAll(".tag-pages button").forEach(function (button) {
+      var back = button.dataset.page < 0;
+      var left = back ? tags.scrollLeft : tags.scrollWidth - tags.clientWidth - tags.scrollLeft;
+      var view = tags.getBoundingClientRect();
+      var rect = tag && tag.getBoundingClientRect();
+      button.setAttribute("aria-disabled", left < 2);
+      button.classList.toggle("lit", !!rect && (back ? rect.right < view.left + 2 : rect.left > view.right - 2));
+    });
+  }
+
+  // Switching tags, tiers or sorting replaces the list but keeps the panel's elements. Rebuilding
+  // them would redraw the artwork, reset the needle and lose the tags' scroll position.
+  var rebuilt = ".stations, .filter-toggle, #filter, .follows";
+
+  // Says which element is which across two copies of the page. It must not depend on classes that
+  // come and go, or the element is replaced and loses its listeners.
+  function key(node) {
+    if (node.nodeType !== 1) return node.nodeName;
+    // htmx marks the clicked link with its own classes while it loads.
+    var name = (node.getAttribute("class") || "").split(/\s+/).find(function (c) {
+      return c && !c.startsWith("htmx-");
+    });
+    return node.id || node.dataset.tag || node.dataset.tier || node.dataset.page || node.nodeName + "." + (name || "");
+  }
+
+  function patch(node, next) {
+    if (node.nodeType !== 1) {
+      if (node.data !== next.data) node.data = next.data;
+      return;
+    }
+    Array.from(node.attributes).forEach(function (attr) {
+      // The needle and knob positions are inline styles set by this script.
+      if (attr.name !== "style" && !next.hasAttribute(attr.name)) node.removeAttribute(attr.name);
+    });
+    Array.from(next.attributes).forEach(function (attr) {
+      if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value);
+    });
+    var child = node.firstChild;
+    Array.from(next.childNodes).forEach(function (to) {
+      var match = child;
+      while (match && key(match) !== key(to)) match = match.nextSibling;
+      if (!match || (to.nodeType === 1 && to.matches(rebuilt))) {
+        node.insertBefore(to, child);
+        return;
+      }
+      while (child !== match) child = drop(child);
+      child = match.nextSibling;
+      patch(match, to);
+    });
+    while (child) child = drop(child);
+    if (node.nodeName === "SELECT") node.selectedIndex = next.selectedIndex;
+  }
+
+  function drop(node) {
+    var after = node.nextSibling;
+    node.remove();
+    return after;
+  }
+
+  htmx.defineExtension("keep-panel", {
+    handleSwap: function (style, target, fragment) {
+      var dial = document.querySelector("[data-dial]");
+      if (target !== document.body || !dial || dial !== currentDial || !fragment.querySelector("[data-dial]")) return false;
+      var paged = ".tag-pages";
+      if (!document.querySelector(paged) !== !fragment.querySelector(paged)) return false;
+      [".top", "main"].forEach(function (part) {
+        var node = document.querySelector(part);
+        patch(node, fragment.querySelector(part));
+        htmx.process(node);
+      });
+      document.getElementById("notice").replaceChildren();
+      latchCurrent();
+      tuned = null;
+      updateStations(dial);
+      setupFilter(dial);
+      showActiveTag();
+      tuneNewest();
+      return [];
+    },
+  });
+
+  // htmx saves a page to history after a click has latched the next key, so going back
+  // would show the wrong one. The links still say which page it is.
+  function latchCurrent() {
+    document.querySelectorAll(".tag, .tier").forEach(function (item) {
+      item.classList.toggle("active", !!item.querySelector("a[aria-current]"));
+    });
+    document.querySelector(".tiers").style.removeProperty("--i");
+  }
+
+  function tuneNewest() {
+    tune(stations.length ? stationRow(stations[stations.length - 1]) : document.querySelector(".follows .follow:not([hidden])"));
+  }
+
   // on load the needle sweeps from the left end to the newest station
   function powerOn() {
     var dial = document.querySelector("[data-dial]");
@@ -406,25 +542,18 @@
     tuned = null;
     stations = [];
     if (!dial) return;
-    var activeTag = document.querySelector(".tag.active");
-    if (activeTag) {
-      var tags = activeTag.closest(".tags");
-      var left = activeTag.getBoundingClientRect().left - tags.getBoundingClientRect().left;
-      tags.scrollLeft += left - (tags.clientWidth - activeTag.clientWidth) / 2;
-    }
+    latchCurrent();
+    setupTags();
+    showActiveTag();
     setupScale(dial);
     setupFilter(dial);
     var knob = document.querySelector(".turn");
     if (knob) setupKnob(knob);
-    var toggle = dial.querySelector(".dial-toggle");
-    toggle.addEventListener("click", function () {
-      toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
-    });
     dial.classList.add("sweep");
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         if (!dial.isConnected) return;
-        if (!tuned) tune(stations.length ? stationRow(stations[stations.length - 1]) : document.querySelector(".follows .follow:not([hidden])"));
+        if (!tuned) tuneNewest();
         setTimeout(function () {
           dial.classList.remove("sweep");
         }, 1300);

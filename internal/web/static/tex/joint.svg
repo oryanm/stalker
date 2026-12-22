@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 2172 621">
+<defs>
+  <linearGradient id="joint-light">
+   <stop stop-color="#fff" stop-opacity=".08"/>
+   <stop offset=".08" stop-color="#fff" stop-opacity=".95"/>
+   <stop offset=".32" stop-color="#f6f2ee" stop-opacity=".7"/>
+   <stop offset=".92" stop-color="#dddce0" stop-opacity=".5"/>
+   <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+  </linearGradient>
+  <g id="joint-edge">
+   <path d="M9 26Q16 0 44 0H423" stroke="#09090a" stroke-width="13" opacity=".4"/>
+   <path d="M9 30Q16 4 44 4H423" stroke="url(#joint-light)" stroke-width="3.7"/>
+   <path d="M9 25Q16 -1 44 -1H423" stroke="#070608" stroke-width="6.8"/>
+   <path d="M9 25Q16 -1 44 -1H423" stroke="black" stroke-width="3.5"/>
+  </g>
+ </defs>
+<use href="#joint-edge" transform="translate(0 207)"/>
+  <use href="#joint-edge" transform="translate(2171 207) scale(-1 1)"/>
+</svg>

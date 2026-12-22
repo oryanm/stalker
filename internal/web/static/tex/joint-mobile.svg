@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 1536 929">
+<defs><path id="short-edges" d="M12 280Q16 260 36 260H140M1525 280Q1521 260 1501 260H1395"/></defs>
+  <use href="#short-edges" transform="translate(0 5)" stroke="#eee" stroke-width="4" opacity=".72"/>
+  <use href="#short-edges" stroke="#050506" stroke-width="8"/>
+</svg>

@@ -40,8 +40,7 @@ genuinely wrong, make the smallest change, update every caller, and report it.
 
 - Follows have tags and one importance tier (see `model.Tiers`). Follows without tags live under the 🏠 tag
   (`model.HomeTag`); follows tagged `🏠` explicitly also show there. Tag tabs: 🏠 first, then the other tags sorted.
-- Within a tag, tier sub-tabs are shown for tiers that have follows (plus the selected tier when it is empty). The default tier is the most
-  important tier present in that tag.
+- Within a tag, show all five tiers and dim empty ones unless selected. The default tier is the most important tier present in that tag.
 - A follow row shows: an icon, title (links to the site), how long ago its latest post was (`timeAgo` below), an activity sparkline, the
   titles of its latest posts (each linked, each with its own age), an error marker when the last fetch failed, and edit/refresh
   controls. Rows are sorted by latest post, newest first. Sort options are "Recent posts" (default), "Recently followed" and
@@ -53,7 +52,7 @@ genuinely wrong, make the smallest change, update every caller, and report it.
   hotlinked over https (the CSP's `img-src`) and sent no referrer (`Referrer-Policy: same-origin`); one that fails to load,
   or a follow without one, shows the title's initial instead.
 - Freshness colour classes (on the row and on each post): `age-h` if at most 3 days old, `age-d` if at most 30 days, else `age-M`.
-  Following Fraidycat, age-h is dark green, age-d is cyan/teal, age-M is a muted light brown. A tag tab gets the colour of the
+  Classic uses dark green, cyan/teal and muted light brown. Receiver uses green, amber and blue. A tag tab gets the colour of the
   newest post among that tag's Realtime follows.
 - `timeAgo(t, now)`: under 1 minute `1m`, 1-45 minutes `Nm`, 46-90 minutes `1h`, up to 24h `Nh`, up to 48h `1d`, up to 72h `2d`,
   up to a year `Jan 2`, older `Jan 2, 2006`. Zero time renders nothing.
@@ -105,7 +104,8 @@ data are text only, never raw HTML. External links get `rel="noopener noreferrer
 Themes: every theme is one stylesheet in `internal/web/static/themes/<id>.css` over the same markup, registered in
 `internal/web/theme.go` (id, name, description, color-scheme) and chosen on the Settings page (stored as `theme`; the first
 entry is the default). A theme may hide or restyle elements but not change the markup, so new markup must be styled or hidden in
-every theme. `receiver` (default) is a 1970s stereo receiver in the Darcula Forest palette with a tuning dial; `classic` is the
+every theme. `receiver` (default) is a dark 1980s cassette radio with five visible tag keys above the dial and the tiers
+beside the knob. The keys and dial share one housing on desktop and mobile. `classic` is the
 original Fraidycat-inspired list, light and dark via `prefers-color-scheme`. No external fonts or CDNs: fonts live in
 `static/fonts/` with their OFL licences.
 

@@ -1,8 +1,4 @@
-/*
- * stalker: "The Receiver". The page is a 1970s stereo receiver: a walnut sleeve,
- * a satin aluminium faceplate in a dark cabinet, a backlit tuning dial where the follows live,
- * latching keys and a rotary selector. No inline styles (CSP).
- */
+/* Receiver: the cabinet, tag keys and dial share the same textured cassette faceplate. */
 
 @font-face {
   font-family: "Barlow";
@@ -64,84 +60,62 @@
 :root {
   /*
    * Darcula Forest by Oryan (https://github.com/oryanm/darcula-forest, MIT licence).
-   * The constants and derivations are copied from its darcula/css/palette.css;
-   * every colour below is built from them.
+   * Base colours for secondary controls and errors come from darcula/css/palette.css.
    */
   --main-hue: 128;
-  --comp-offset: 30;
-  --secondary-hue: calc(var(--main-hue) - var(--comp-offset));
-  --tertiary-hue: calc(var(--main-hue) + var(--comp-offset));
   --base-chroma: 0.11;
   --contrast: 0.5;
   --red-hue: 28;
-  --blue-hue: 248;
 
   --editor-bg: oklch(calc(0.5 - var(--contrast) / 2) 0.010 var(--main-hue));
-  --search-result-bg: oklch(from var(--editor-bg) calc(l + 0.1) c h);
   --fg: oklch(from var(--editor-bg) calc(l + var(--contrast)) c h);
-  --page-bg: oklch(from var(--editor-bg) calc(l - 0.05) c h);
   --keyword: oklch(calc(0.5 + var(--contrast) / 10) var(--base-chroma) var(--main-hue));
-  --function-decl: oklch(from var(--keyword) calc(l + 0.15) c h);
-  --constant-field: oklch(from var(--keyword) calc(l + 0.1) calc(c + 0.04) h);
-  --number: oklch(from var(--keyword) l c calc(h + var(--comp-offset)));
-  --string: oklch(from var(--keyword) l calc(c - 0.03) calc(h - var(--comp-offset)));
-  --named-arg: oklch(from var(--keyword) calc(l + 0.1) calc(c - 0.05) h);
   --error: oklch(from var(--keyword) l calc(c + 0.05) var(--red-hue));
-  --todo: oklch(from var(--string) calc(l + 0.2) calc(c + 0.09) h);
 
-  /* the room and the cabinet */
-  --room: oklch(from var(--page-bg) calc(l - 0.065) calc(c - 0.003) h);
-  --room-lamp: oklch(from var(--editor-bg) calc(l + 0.005) c h);
-  --case: oklch(from var(--page-bg) calc(l + 0.005) c h);
+  --room: #101216;
+  --room-lamp: #292c32;
+  --plate: #22252a;
+  --case: #16181d;
+  --plate-sheen: #34383f;
+  --cap-top: #505156;
+  --cap-bottom: #292a2e;
+  --cap-hover-top: #606269;
+  --cap-hover-bottom: #35363c;
+  --cap-pressed: #252629;
+  --cap-side: #16171c;
+  --cap-deep: #08090a;
+  --cap-edge: #08090b;
+  --slot: #101217;
+  --ink: #f2eee5;
+  --ink-soft: #c9cbd0;
+  --ink-faint: #bec0c5;
+  --label: #dbd9d2;
 
-  /* the faceplate and the key caps, all from the editor background */
-  --plate: var(--editor-bg);
-  --plate-sheen: oklch(from var(--editor-bg) calc(l + 0.025) c h);
-  --cap-top: oklch(from var(--editor-bg) calc(l + 0.11) c h);
-  --cap-bottom: oklch(from var(--editor-bg) calc(l + 0.07) c h);
-  --cap-hover-top: oklch(from var(--editor-bg) calc(l + 0.14) c h);
-  --cap-hover-bottom: oklch(from var(--editor-bg) calc(l + 0.09) c h);
-  --cap-pressed: oklch(from var(--editor-bg) calc(l + 0.05) c h);
-  --cap-side: oklch(from var(--editor-bg) calc(l - 0.035) c h);
-  --cap-deep: oklch(from var(--editor-bg) calc(l - 0.08) c h);
-  --cap-edge: oklch(from var(--editor-bg) calc(l - 0.075) c h);
-  --slot: oklch(from var(--page-bg) calc(l - 0.05) c h);
-  --ink: oklch(from var(--fg) calc(l + 0.1) c h);
-  --ink-soft: var(--fg);
-  --ink-faint: oklch(from var(--fg) calc(l - 0.04) c h);
-  --label: var(--fg);
+  --glass-top: #06090e;
+  --glass-bottom: #0d1420;
+  --glow: #97dcff;
+  --print: #f8e7cd;
+  --display: #ffe4be;
+  --readout: #f8e7cd;
+  --trace: #a6e987;
+  --trace-short: #ffaf56;
+  --print-short: #fbb872;
+  --pointer: #ff780f;
+  --lamp-h: #9df074;
+  --lamp-d: #ffba4d;
+  --lamp-M: #7eccff;
+  --lamp-off: #393b40;
+  --ink-h: #a6da89;
+  --ink-d: #efb758;
+  --ink-M: #87c3e7;
 
-  /* the glass and what glows on it */
-  --glass-top: oklch(from var(--page-bg) calc(l - 0.075) c h);
-  --glass-bottom: oklch(from var(--page-bg) calc(l - 0.035) calc(c + 0.004) h);
-  --glow: var(--function-decl);
-  --print: oklch(from var(--function-decl) calc(l + 0.02) calc(c - 0.03) h);
-  --display: oklch(from var(--function-decl) calc(l + 0.12) calc(c + 0.02) h);
-  --readout: oklch(from var(--fg) calc(l + 0.12) calc(c + 0.02) h);
-  --trace: var(--todo);
-  /* a trace cut short by the follow's short history, amber like an old scope's phosphor */
-  --trace-short: oklch(from var(--trace) l c 62);
-  --print-short: oklch(from var(--print) l c 62);
-  --pointer: oklch(from var(--error) calc(l + 0.13) calc(c + 0.03) h);
-
-  /* lamps: fresh, recent, old follow the palette's green, number and string */
-  --lamp-h: oklch(from var(--constant-field) calc(l + 0.1) c h);
-  --lamp-d: oklch(from var(--number) calc(l + 0.17) calc(c + 0.01) h);
-  --lamp-M: oklch(from var(--string) calc(l + 0.12) c h);
-  --lamp-off: oklch(from var(--editor-bg) calc(l + 0.05) c h);
-  --ink-h: oklch(from var(--constant-field) calc(l + 0.05) c h);
-  --ink-d: oklch(from var(--number) calc(l + 0.15) c h);
-  --ink-M: oklch(from var(--string) calc(l + 0.12) c h);
-
-  /* latched keys light up in the accent green */
-  --lit: var(--constant-field);
-  --lit-hi: oklch(from var(--constant-field) calc(l + 0.12) calc(c - 0.03) h);
-  --lit-lo: var(--keyword);
-  --lit-side: oklch(from var(--keyword) calc(l - 0.15) calc(c - 0.03) h);
-  --on-lit: oklch(from var(--editor-bg) calc(l - 0.08) calc(c + 0.03) h);
-  --danger: var(--error);
+  --lit: #ff801a;
+  --lit-hi: #ffa348;
+  --lit-lo: #ea590c;
+  --lit-side: #90300b;
+  --on-lit: #1b1211;
   --danger-text: oklch(from var(--error) calc(l + 0.17) calc(c - 0.04) h);
-  --focus: var(--function-decl);
+  --focus: #ffb565;
 
   --sans: "Barlow", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --narrow: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
@@ -212,14 +186,10 @@ h3 {
 .receiver {
   max-width: 76rem;
   margin: 0 auto;
-  padding: 12px 14px;
-  border-radius: 9px;
-  /* a dark matte cabinet; the walnut only shows as a hint of grain under the finish */
-  background: linear-gradient(rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0) 10px),
-    linear-gradient(oklch(from var(--case) l c h / 0.93), oklch(from var(--case) l c h / 0.95)), url("../tex/walnut.svg"), var(--case);
-  background-size: auto, auto, 240px 900px, auto;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 30px 60px -20px rgba(0, 0, 0, 0.8),
-    0 10px 20px rgba(0, 0, 0, 0.4);
+  padding: 6px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #4c4c4d, #171718 26%, #0b0b0e);
+  box-shadow: inset 0 1px 1px #fff7, 0 2px 5px #0009;
 }
 
 /* pages without the dial are a smaller unit in the same cabinet style */
@@ -229,11 +199,24 @@ h3 {
 
 .faceplate {
   position: relative;
-  padding: 1.5rem 2.25rem 2.75rem;
-  border-radius: 4px;
-  /* satin powder coat: one soft sheen from above, no brushing */
-  background: linear-gradient(var(--plate-sheen), var(--plate) 180px);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  container-type: inline-size;
+  isolation: isolate;
+  padding: clamp(12px, 2.15vw, 26px);
+  border-radius: 10px;
+  background: linear-gradient(105deg, #44454a, #282a2e 63%, #1c1d20);
+  box-shadow: inset 0 2px 2px #fff4, inset 0 -2px 4px #000b, 0 0 0 1px black;
+}
+
+.faceplate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url("../tex/graphite.webp") repeat 0 0 / 68px;
+  opacity: 0.72;
+  mix-blend-mode: luminosity;
+  mask-image: linear-gradient(#000 20%, #000c 40%, #0004 70%);
 }
 
 /* ---------- header: wordmark, band keys, actions ---------- */
@@ -255,7 +238,8 @@ h3 {
 .brand {
   font-family: var(--legend);
   font-size: 1.3rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.15em;
+  font-weight: bold;
   color: var(--ink);
   text-decoration: none;
   text-shadow: var(--engrave);
@@ -349,7 +333,7 @@ h3 {
 }
 
 .tag.age-d::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, var(--number));
+  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, #99520b);
   box-shadow: 0 0 5px 1px oklch(from var(--lamp-d) l c h / 0.7), 0 0 12px oklch(from var(--lamp-d) l c h / 0.3);
 }
 
@@ -367,7 +351,7 @@ input[type="file"]::file-selector-button {
   padding: 0.35rem 0.95rem;
   border: 1px solid var(--cap-edge);
   border-radius: 3px;
-  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  background: linear-gradient(108deg, #fff1, transparent 48%), linear-gradient(var(--cap-top), #36363b 55%, var(--cap-bottom) 95%);
   box-shadow: var(--key-up);
   color: var(--ink);
   font: 500 0.95rem/1.25 var(--sans);
@@ -400,7 +384,6 @@ input[type="file"]::file-selector-button:active {
 }
 
 /* latched keys stay down and light up from behind */
-.sort button.selected,
 button.primary,
 .button.primary {
   background: radial-gradient(ellipse 80% 70% at 50% 45%, var(--lit-hi), var(--lit) 65%, var(--lit-lo));
@@ -411,8 +394,11 @@ button.primary,
 
 .sort button.selected {
   transform: translateY(3px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 0 10px oklch(from var(--lit-hi) l c h / 0.5), 0 1px 0 var(--cap-deep),
-    0 0 14px 2px oklch(from var(--lit) l c h / 0.35);
+  border-color: #141315;
+  color: #ffab59;
+  background: linear-gradient(160deg, #ffffff28, transparent 40%), linear-gradient(#090a0b, #1b1a19);
+  box-shadow: inset 0 2px 3px #000, 0 1px 1px #fff4, 0 0 0 1px #0a0a0c;
+  text-shadow: 0 0 6px #ef79034f;
 }
 
 button.primary,
@@ -567,404 +553,760 @@ button:disabled {
   line-height: 1;
 }
 
-/* ---------- the tuning dial ---------- */
+/* Cassette: one physical housing, with the moving parts sampled from the
+   same artwork. All percentage positions refer to the uncropped faceplate.
+   design/receiver/build-plates.py makes the images and prints the --slot sizes.
+   The tag strip stays in the header for Classic and for secondary pages. */
+.faceplate:has(.tuning) {
+  --art: url("../tex/cassette.webp");
+  --joint: url("../tex/joint.svg");
+  --stripes: url("../tex/stripes.webp");
+  --stripes-x: 226;
+  --w: 2172;
+  --h: 621;
+  --keys: url("../tex/keys.webp");
+  --slot-x: 433;
+  --slot-y: 71;
+  --slot-width: 1305;
+  --slot-height: 178;
+  --key-travel: 8.4%;
+  --key-corner: 10% / 14.6%;
+}
+
+.top:has(+ main .tuning) {
+  position: relative;
+  gap: 0.75rem;
+  padding-bottom: clamp(14px, 2vw, 22px);
+}
+
+.top:has(+ main .tuning) .live {
+  margin-left: 0;
+}
+
+.top:has(+ main .tuning) .actions {
+  margin-left: auto;
+}
 
 .bar {
-  --toolbar-key-size: 1.625rem;
+  --toolbar-key-size: 1.8rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas:
-    "tuning tuning tuning"
-    "lamps sort filter";
-  gap: 1.1rem 0.75rem;
+  grid-template-areas: "tuning tuning tuning" "lamps sort filter";
+  gap: 1rem 0.65rem;
   align-items: center;
 }
 
+/* The dial sets the height of the cabinet. Slice across the straight sides
+   of the glass so the top, bottom, rim and buttons keep their proportions. */
 .tuning {
   grid-area: tuning;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "dial tiers";
-  gap: 1.25rem;
-  align-items: center;
-}
-
-.dial {
-  grid-area: dial;
   position: relative;
-  margin: 6px;
-  padding: 0.85rem 1.5rem 0.7rem;
-  border-radius: 5px;
-  background: radial-gradient(ellipse 60% 55% at 50% 78%, oklch(from var(--glow) l c h / 0.14), transparent 70%),
-    radial-gradient(ellipse 90% 120% at 50% 135%, oklch(from var(--glow) l c h / 0.22), transparent 70%),
-    radial-gradient(ellipse 40% 90% at 6% 120%, oklch(from var(--lamp-d) l c h / 0.08), transparent 70%),
-    linear-gradient(var(--glass-top), var(--glass-bottom) 55%, var(--glass-top));
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), 0 0 0 5px var(--slot), 0 1px 0 5px rgba(255, 255, 255, 0.07),
-    inset 0 10px 18px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-  color: var(--readout);
+  isolation: isolate;
+  width: 100%;
+  padding: 16.46cqw 0 4.55cqw;
+  border-radius: 2.6cqw;
+  background: var(--case);
+  box-shadow: 0 0 0 1px #000, 0 2px 2px #fff3, 0 4px 9px #000a;
 }
 
-/* the glass pane's reflection sits above everything printed on it */
-.dial::after {
+.tuning::before, .tuning::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(174deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 42%, rgba(255, 255, 255, 0) 42.3%);
+  z-index: -1;
   pointer-events: none;
 }
 
-.dial-head {
+.tuning::before {
+  clip-path: inset(0 round 2.6cqw);
+  border-image: var(--art) 428 0 126 fill / 19.71cqw 0 5.8cqw;
+}
+
+/* The stripes sit midway between the cabinet's edge and the key slot, and
+   midway between its top edge and the joint. */
+.tuning::after {
+  --width: 147;
+  --height: 75;
+  background:
+    var(--stripes) calc(100% * (var(--stripes-x) - var(--width) / 2) / (var(--w) - var(--width)))
+      calc(100cqw * (112 - var(--height) / 2) / var(--w)) / calc(100% * var(--width) / var(--w)) auto no-repeat,
+    var(--joint) top / 100% auto no-repeat;
+}
+
+.tiers {
+  position: absolute;
+  inset: 13.41cqw 4.45% 2.15cqw 65.35%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  min-width: 0;
 }
 
-.tag-title {
+/* Sample only the plain enamel to the right of the knob. A zero-width
+   border-image can paint the entire cassette here in some browsers. */
+.tiers::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 32cqw;
+  --x: 1740;
+  --y: 294;
+  --width: 332;
+  --height: 272;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+/* Top of the housing is flush with the bottom of .top. Both use the
+   faceplate's content width, so the controls follow its responsive sizing. */
+.faceplate:has(.tuning) .tags {
+  position: absolute;
+  z-index: 1;
+  left: calc(100% * var(--slot-x) / var(--w));
+  top: calc(100% + 100cqw * var(--slot-y) / var(--w));
+  width: calc(100% * var(--slot-width) / var(--w));
+  height: calc(100cqw * var(--slot-height) / var(--w));
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.faceplate:has(.tuning) .tags ul {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+.faceplate:has(.tuning) .tags ul::after {
+  content: none;
+}
+
+/* Five slots. The faceplate already holds five blank keys, and each tag covers
+   one. keys.webp has the same key twice, raised and then pressed, so a pressed
+   key sinks without changing shape. */
+.faceplate:has(.tuning) .tag {
+  --press: 0%;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 20%;
   min-width: 0;
+  max-width: none;
+  height: 100%;
+  scroll-snap-align: start;
+  border-radius: var(--key-corner);
+  background: var(--keys) 0 0 / 200% 100%;
+}
+
+.faceplate:has(.tuning) .tag:is(.active, :active) {
+  --press: var(--key-travel);
+  background-position: 100% 0;
+}
+
+.faceplate:has(.tuning) .tag a {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  border-radius: inherit;
+  color: #ece9e2;
+  font: 600 max(10px, 1.24cqw)/1 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.faceplate:has(.tuning) .tag:hover {
+  filter: brightness(1.1);
+}
+
+.faceplate:has(.tuning) .tag .face,
+.faceplate:has(.tuning) .tag:not(.age-h, .age-d)::before {
+  display: none;
+}
+
+.faceplate:has(.tuning) .tag::before {
+  top: calc(17.5% + var(--press));
+  right: 8%;
+  width: max(4px, 0.5cqw);
+  height: max(4px, 0.5cqw);
+  transform: none;
+  pointer-events: none;
+}
+
+/* Ink on the plastic. The blend lets the grain and shading show through. */
+.faceplate:has(.tuning) .tag .key-print {
+  position: absolute;
+  top: calc(18% + var(--press));
+  inset-inline: 11%;
+  height: 25%;
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--display);
-  font: 600 1.55rem/1.1 var(--narrow);
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 10px oklch(from var(--glow) l c h / 0.5), 0 0 2px oklch(from var(--display) l c h / 0.5);
-  white-space: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+  opacity: 0.8;
+  mix-blend-mode: hard-light;
 }
 
-.tier-name {
+.key-print svg {
   flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2.2;
 }
 
-.tag-emoji {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--emoji);
-  font-size: 1.3rem;
-  filter: drop-shadow(0 0 6px oklch(from var(--glow) l c h / 0.4));
-}
-
-.readout {
+.key-print span {
   min-width: 0;
-  margin: 0 0 0 auto;
-  overflow: hidden;
-  color: var(--readout);
-  font: 500 0.95rem/1.2 var(--sans);
-  text-align: right;
-  text-overflow: ellipsis;
-  text-shadow: 0 0 8px oklch(from var(--readout) l c h / 0.3);
+  margin-right: -0.09em;
   white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+
+.faceplate:has(.tuning) .tag:is(.active, :active) a {
+  color: #160700;
+}
+
+/* With more than five tags, a wider slot covers the one on the faceplate. It
+   steps down at each end to a shorter arrow key. */
+.js .faceplate:has(.tuning):has(.tag-pages) {
+  --paged: url("../tex/slot-paged.webp");
+  --stripes-x: 189;
+  --paged-x: 342;
+  --paged-y: 58;
+  --paged-width: 1488;
+  --paged-height: 204;
+  --arrows: url("../tex/arrows.webp");
+  --arrow-x: 19;
+  --arrow-y: 26;
+  --arrow-width: 72;
+  --arrow-height: 151;
+  --arrow-travel: 8.6%;
+  --arrow-corner: 30% / 15%;
+}
+
+.js .top:has(+ main .tuning) .tag-pages {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  left: calc(100% * var(--paged-x) / var(--w));
+  top: calc(100% + 100cqw * var(--paged-y) / var(--w));
+  width: calc(100% * var(--paged-width) / var(--w));
+  height: calc(100cqw * var(--paged-height) / var(--w));
+  background: var(--paged) 0 0 / 100% 100%;
+}
+
+.top:has(+ main .tuning) .tag-pages button {
+  --press: 0%;
+  --inset: calc(100% * var(--arrow-x) / var(--paged-width));
+  position: absolute;
+  top: calc(100% * var(--arrow-y) / var(--paged-height));
+  left: var(--inset);
+  width: calc(100% * var(--arrow-width) / var(--paged-width));
+  height: calc(100% * var(--arrow-height) / var(--paged-height));
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--arrow-corner);
+  background: var(--arrows) 0 0 / 200% 100%;
+  box-shadow: none;
+  font-size: 0;
+  transform: none;
+  transition: none;
+}
+
+.top:has(+ main .tuning) .tag-pages button:last-child {
+  left: auto;
+  right: var(--inset);
+}
+
+.top:has(+ main .tuning) .tag-pages button::before {
+  content: "";
+  position: absolute;
+  top: calc(44% + var(--press));
+  left: 50%;
+  width: max(6px, 0.85cqw);
+  aspect-ratio: 1;
+  border: solid #ece9e2;
+  border-width: max(1.5px, 0.18cqw) 0 0 max(1.5px, 0.18cqw);
+  opacity: 0.8;
+  transform: translate(-28%, -50%) rotate(-45deg);
+}
+
+.top:has(+ main .tuning) .tag-pages button:last-child::before {
+  transform: translate(-72%, -50%) rotate(135deg);
+}
+
+.top:has(+ main .tuning) .tag-pages button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Extend the touch area to the edge of the cabinet. */
+.top:has(+ main .tuning) .tag-pages button::after {
+  content: "";
+  position: absolute;
+  inset: -12% 0 -12% -1.6rem;
+}
+
+.top:has(+ main .tuning) .tag-pages button:last-child::after {
+  inset: -12% -1.6rem -12% 0;
+}
+
+.tag-pages button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.top:has(+ main .tuning) .tag-pages button[aria-disabled="true"]::before {
+  opacity: 0.2;
+}
+
+.top:has(+ main .tuning) .tag-pages button:not([aria-disabled="true"]):hover {
+  filter: brightness(1.15);
+}
+
+.top:has(+ main .tuning) .tag-pages button:not([aria-disabled="true"]):active {
+  --press: var(--arrow-travel);
+  background-position: 100% 0;
+}
+
+/* The selected tag is out of view on this side. */
+.top:has(+ main .tuning) .tag-pages button.lit::before {
+  border-color: #ff8a1f;
+  opacity: 1;
+  filter: drop-shadow(0 0 0.12cqw #ffb35c) drop-shadow(0 0 0.35cqw #ff7a00);
+}
+
+/* The timeline is the existing logarithmic scale, printed on smoked glass. */
+.dial {
+  position: relative;
+  margin-left: 7.6%;
+  width: 53.5%;
+  --scale-height: max(64px, 8.25cqw);
+  --baseline: calc(var(--scale-height) * 0.41);
+  padding-bottom: var(--scale-height);
+  color: var(--readout);
+}
+
+.dial .tag-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Reserve two lines for the station name. Longer names expand the glass
+   above the fixed-height scale. */
+.readout {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 2.8em;
+  padding: 0.12em 0 0.33em;
+  margin: 0 0 0.45em;
+  font: 600 max(17px, 2.2cqw)/1.15 var(--narrow);
+  letter-spacing: 0.02em;
+  color: var(--readout);
+  text-shadow: 0 1px 2px #000, 0 0 0.5em #ffc9804d;
+  background: linear-gradient(90deg, #efd7a94d, #ffdda92b 65%, #efd7a94d) bottom / 100% 1px no-repeat;
+}
+
+.readout span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .readout .when {
-  margin-left: 0.6em;
-  color: var(--print);
-  font-family: var(--narrow);
-  font-weight: 600;
+  flex: none;
+  margin-left: auto;
+  color: var(--lamp-M);
+  font-size: 0.9em;
+  text-shadow: 0 0 0.5em color-mix(in srgb, currentColor 40%, transparent);
 }
 
-.readout.age-h .when {
-  color: var(--lamp-h);
-}
-
-.readout.age-d .when {
-  color: var(--lamp-d);
-}
+.readout.age-h .when { color: var(--lamp-h); }
+.readout.age-d .when { color: var(--lamp-d); }
 
 .scale {
-  position: relative;
-  height: 5.25rem;
-  margin-top: 0.4rem;
+  position: absolute;
+  inset: 0;
 }
 
-/* the printed graduations: minor ticks every 2%, a baseline under the stations */
-.scale::before {
+.scale::before, .scale::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 1.25rem;
-  height: 9px;
-  border-bottom: 1px solid oklch(from var(--print) l c h / 0.7);
-  background: repeating-linear-gradient(90deg, oklch(from var(--print) l c h / 0.55) 0 1px, transparent 1px 2%);
-  opacity: 0.8;
+  inset: auto -4% var(--baseline);
+  height: calc(var(--scale-height) * 0.085);
+  background: repeating-linear-gradient(90deg, #f8deb8 0 max(0.095cqw, 0.7px), transparent max(0.095cqw, 0.7px) 0.8cqw);
+  border-bottom: max(0.14cqw, 1px) solid #ffe2b6;
+  opacity: 0.82;
+}
+
+.scale::after {
+  height: calc(var(--scale-height) * 0.13);
+  background: repeating-linear-gradient(90deg, #ffe5be 0 0.1cqw, transparent 0.1cqw 4cqw);
 }
 
 .stations {
   position: absolute;
   left: 0;
-  right: 0;
-  top: 0;
-  bottom: 1.25rem;
+  bottom: 0;
   width: 100%;
-  height: calc(100% - 1.25rem);
+  height: calc(var(--baseline) - 0.35cqw);
   overflow: visible;
-  filter: drop-shadow(0 0 3px oklch(from var(--glow) l c h / 0.35));
 }
 
 .station {
-  stroke: var(--lamp-M);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+  color: var(--lamp-M);
+  stroke: currentColor;
+  stroke-width: clamp(1.4px, 0.16cqw, 2.2px);
   vector-effect: non-scaling-stroke;
-  opacity: 0.55;
-  transition: opacity 0.3s, stroke-width 0.3s;
+  filter: drop-shadow(0 0 2px currentColor);
 }
 
-.station.age-h {
-  stroke: var(--lamp-h);
-  opacity: 0.85;
-}
-
-.station.age-d {
-  stroke: var(--lamp-d);
-  opacity: 0.75;
-}
-
-.station.tuned {
-  stroke: var(--readout);
-  stroke-width: 3.5;
-  opacity: 1;
-}
+.station.age-h { color: var(--lamp-h); }
+.station.age-d { color: var(--lamp-d); }
+.station.tuned { stroke-width: 3px; }
 
 .marks {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.1rem;
+  inset: auto 0 0;
+  height: var(--scale-height);
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
   color: var(--print);
-  font: 0.62rem/1.1rem var(--legend);
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 6px oklch(from var(--glow) l c h / 0.5);
+  font: 600 max(13px, 1.9cqw)/1 var(--narrow);
+  letter-spacing: 0.015em;
+  text-shadow: 0 0 5px #ffbd6c44, 0 1px 1px #0009;
 }
 
 .marks li {
   position: absolute;
-  bottom: 0;
+  inset-block: 0 var(--baseline);
   transform: translateX(-50%);
 }
 
 .marks li::before {
   content: "";
   position: absolute;
+  bottom: 0;
   left: 50%;
-  bottom: calc(100% + 0.15rem);
-  width: 1px;
-  height: 14px;
+  width: max(1px, 0.16cqw);
+  height: 33%;
   background: var(--print);
 }
 
-.m-1y {
-  left: 0;
-  transform: none !important;
-}
+.m-1y { left: 0; }
+.m-3mo { left: 15.3%; }
+.m-1mo { left: 27.5%; }
+.m-1w { left: 43.5%; }
+.m-1d { left: 64.5%; }
+.m-1h { left: 92.4%; }
+.m-now { left: 100%; }
 
-.m-1y::before {
-  left: 0 !important;
-}
-
-.m-3mo {
-  left: 15.3%;
-}
-
-.m-1mo {
-  left: 27.5%;
-}
-
-.m-1w {
-  left: 43.5%;
-}
-
-.m-1d {
-  left: 64.5%;
-}
-
-.m-1h {
-  left: 92.4%;
-}
-
-.m-now {
-  left: 100%;
-  transform: translateX(-100%) !important;
-}
-
-.m-now::before {
-  left: auto !important;
-  right: 0;
-}
-
-/* the tuning pointer: parked left until app.js tunes it to a station */
 .needle {
   position: absolute;
-  top: -0.3rem;
-  bottom: 1.05rem;
+  height: calc(var(--scale-height) * 0.68);
+  bottom: 0;
   left: calc(var(--needle, 0) * 1%);
-  width: 3px;
-  margin-left: -1.5px;
+  transform: translateX(-50%);
+  width: max(1.5px, 0.25cqw);
   border-radius: 2px;
-  background: linear-gradient(oklch(from var(--pointer) calc(l + 0.15) calc(c - 0.08) h), var(--pointer) 30%, oklch(from var(--pointer) calc(l - 0.08) c h));
-  box-shadow: 0 0 6px 1px oklch(from var(--pointer) l c h / 0.85), 0 0 20px 2px oklch(from var(--pointer) l c h / 0.35);
-  transition: left 0.55s cubic-bezier(0.22, 0.9, 0.25, 1);
+  background: linear-gradient(90deg, #ffbe3b, #ff6700 45%, #e44303);
+  box-shadow: 0 0 0.18cqw #ff6d00, 0 0 0.5cqw #f707;
+  transition: left 0.24s ease-out;
   pointer-events: none;
 }
 
-.station.filtered,
-.scale:not([role="slider"]) .needle {
+.needle::after {
+  content: "";
+  position: absolute;
+  bottom: -0.05cqw;
+  width: max(8px, 1.45cqw);
+  height: max(8px, 1.45cqw);
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(110deg, #ffbd49, #ff5d00);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.station.filtered, .scale:not([role="slider"]) .needle {
   display: none;
 }
 
-.dial.sweep .needle {
+[data-dial].sweep .needle {
   transition-duration: 1.2s;
-  transition-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-/* ---------- importance selector ---------- */
-
+/* Knob and key sprites use pixel rectangles in the two source images.
+   The hit area stays full size around the 85% knob. Only its center turns. */
 .tiers {
-  grid-area: tiers;
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  padding-right: 0.25rem;
   --i: 1;
-  --n: 1;
+  --tier-step: max(24.8px, 3.4cqw);
 }
-
 .tiers:has(.tier:nth-child(2).active) { --i: 2; }
 .tiers:has(.tier:nth-child(3).active) { --i: 3; }
 .tiers:has(.tier:nth-child(4).active) { --i: 4; }
 .tiers:has(.tier:nth-child(5).active) { --i: 5; }
-.tiers:has(.tier:nth-child(2):last-child) { --n: 2; }
-.tiers:has(.tier:nth-child(3):last-child) { --n: 3; }
-.tiers:has(.tier:nth-child(4):last-child) { --n: 4; }
-.tiers:has(.tier:nth-child(5):last-child) { --n: 5; }
 
-.mount {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.mount .legend {
-  margin: 0;
-}
-
-/* knurled skirt, spun aluminium cap, and an engraved pointer that turns */
-.knob {
+.tiers .mount {
+  display: block;
   position: relative;
   flex: none;
-  width: 76px;
-  height: 76px;
+  margin-left: 0.4cqw;
+  width: 12.1cqw;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.35) 71%),
-    repeating-conic-gradient(var(--cap-deep) 0 2.5deg, var(--cap-top) 3.5deg 5deg, var(--cap-deep) 6deg);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55), 0 2px 3px rgba(0, 0, 0, 0.45);
+  --x: 1720;
+  --y: 297;
+  --width: 263;
+  --height: 264;
 }
 
-.knob::before {
-  content: "";
+.knob, .knob::after {
   position: absolute;
-  inset: 7px;
   border-radius: 50%;
-  background: conic-gradient(from 25deg, var(--cap-bottom), var(--cap-hover-top) 12%, var(--cap-pressed) 25%, var(--cap-top) 38%,
-      var(--cap-bottom) 50%, var(--cap-hover-top) 62%, var(--cap-pressed) 75%, var(--cap-top) 88%, var(--cap-bottom));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 -1px 1px rgba(0, 0, 0, 0.35) inset, 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.knob {
+  inset: 7.5%;
+  --x: 1428;
+  box-shadow: 0 0.35cqw 0.6cqw #000b;
 }
 
 .knob::after {
   content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: linear-gradient(var(--slot), var(--slot)) no-repeat right 5px center / 17px 3px,
-    radial-gradient(circle, var(--lit-hi) 0 1px, var(--lit) 1.5px 2.5px, rgba(0, 0, 0, 0) 3px) no-repeat right 1px center / 6px 6px;
-  transform: rotate(calc((var(--i) - (var(--n) + 1) / 2) * 24deg));
-  transition: transform 0.28s cubic-bezier(0.34, 1.5, 0.5, 1);
+  inset: 20.7% 17.6% 22.4% 25.3%;
+  --x: 1493;
+  --y: 351;
+  --width: 150;
+  --height: 150;
+  transform: rotate(calc(106deg + atan2((var(--i) - 3) * var(--tier-step), 8.3cqw)));
+  transition: transform 0.2s cubic-bezier(0.16, 0.8, 0.24, 1.15);
 }
 
-.tiers ul {
-  display: flex;
-  flex-direction: column;
-  min-width: 11rem;
+.tiers::before, .mount, .knob, .knob::after {
+  background: var(--art) calc(100% * var(--x) / (var(--w) - var(--width))) calc(100% * var(--y) / (var(--h) - var(--height))) /
+    calc(100% * var(--w) / var(--width)) calc(100% * var(--h) / var(--height)) no-repeat;
+}
+
+.tiers .turn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.tuning .tiers ul {
+  width: 16.25cqw;
+  height: min(90%, 5 * var(--tier-step));
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
 }
 
 .tier a {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  height: 1.7rem;
-  padding: 0 0.25rem;
-  color: var(--ink-soft);
-  font-weight: 500;
+  gap: 0.94cqw;
+  height: 100%;
+  padding: 0 0.25cqw;
   text-decoration: none;
-  text-shadow: var(--engrave);
+  color: #f4e7d0;
+  font: 600 max(12px, 1.84cqw)/1 var(--narrow);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px #0008;
 }
 
-/* each position has its own indicator lamp, like FM or Phono on a receiver */
-.tier a::before {
-  content: "";
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, var(--lamp-off), var(--cap-deep) 70%);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.7);
+.tier a > [aria-hidden], .js .tiers select.compact {
+  display: none;
 }
 
-.tier a > span[aria-hidden] {
-  font-family: var(--emoji);
-  font-size: 0.95rem;
-  filter: grayscale(1) contrast(0.9);
-  opacity: 0.5;
-}
-
-.tier a:hover {
-  color: var(--ink);
-}
-
-.tier a:hover > span[aria-hidden] {
-  opacity: 0.85;
-}
-
-.tier.active a {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.tier.active a::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lit) calc(l + 0.2) calc(c - 0.1) h), var(--lit-hi) 45%, var(--lit));
-  box-shadow: 0 0 5px 1px oklch(from var(--lit) l c h / 0.85), 0 0 12px oklch(from var(--lit) l c h / 0.4);
-}
-
-.tier.active a > span[aria-hidden] {
-  filter: none;
-  opacity: 1;
-}
-
-/* a position with nothing tuned to it */
-.count {
+.tier .count {
   margin-left: auto;
-  padding-left: 0.75rem;
-  color: var(--ink-faint);
-  font: 600 0.85rem var(--narrow);
   font-variant-numeric: tabular-nums;
 }
 
-/* what the channel lamps mean */
+.tier a::before {
+  content: "";
+  flex: none;
+  width: 1.06cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(at 37% 28%, #808698, #242534 40%, #0c0d15 72%);
+  box-shadow: 0 0 0 1px #010411, 0 1px 0 1px #fff3, inset 0 1px 2px #0007;
+}
+
+.tier.active a {
+  color: #ff9a39;
+  text-shadow: 0 0 6px #ff74004d;
+}
+
+.tier.active a::before {
+  background: radial-gradient(at 41% 32%, #fff6b9 10%, #ffbf41 34%, #ff6c06 62%);
+  box-shadow: 0 0 0 1px #601803, 0 0 5px 1px #ff7400, 0 0 14px 1px #ff6f0077;
+}
+
+/* The lamp warms up under the pointer. */
+.tier:not(.active) a:hover {
+  color: #ffd9a8;
+}
+
+.tier:not(.active) a:hover::before {
+  background: radial-gradient(at 41% 32%, #ffd59a, #c8640f 38%, #5a2203 76%);
+  box-shadow: 0 0 0 1px #2c0e04, 0 0 6px 1px #ff740055;
+}
+
+@container (max-width: 600px) {
+  .top, .tuning {
+    --art: url("../tex/cassette-mobile.webp");
+    --joint: url("../tex/joint-mobile.svg");
+    --stripes: none;
+    --w: 1536;
+    --h: 929;
+    --keys: url("../tex/keys-mobile.webp");
+    --slot-x: 150;
+    --slot-y: 87;
+    --slot-width: 1235;
+    --slot-height: 253;
+    --key-travel: 6.7%;
+    --key-corner: 10.5% / 10.3%;
+  }
+
+  /* Let the glass span the cabinet. The knob and tiers share the blue
+     panel below it, clear of the station name and timeline. */
+  .tuning {
+    padding: 33.32cqw 0 8cqw;
+    border-radius: 4.2cqw;
+    background: #081833;
+  }
+
+  .tuning::before {
+    clip-path: inset(0 round 4.2cqw);
+    border-image: var(--art) 425 64 124 64 / 27.67cqw 4.17cqw 8.07cqw stretch round;
+  }
+
+  /* The keys are too narrow for an icon beside the name. */
+  .faceplate:has(.tuning) .tag a {
+    font-size: clamp(9px, 3.1cqw, 16px);
+    letter-spacing: 0.05em;
+  }
+  .faceplate:has(.tuning) .tag .key-print { top: calc(23% + var(--press)); height: 26%; }
+  .key-print svg { display: none; }
+
+  /* The slot keeps its width here, so the tag keys narrow to fit the arrows. */
+  .js .faceplate:has(.tuning):has(.tag-pages) .top {
+    --keys: url("../tex/keys-paged-mobile.webp");
+    --slot-x: 220;
+    --slot-width: 1095;
+    --key-corner: 12% / 10.3%;
+    --paged: url("../tex/slot-paged-mobile.webp");
+    --paged-x: 131;
+    --paged-y: 74;
+    --paged-width: 1274;
+    --paged-height: 279;
+    --arrows: url("../tex/arrows-mobile.webp");
+    --arrow-y: 32;
+    --arrow-width: 70;
+    --arrow-height: 215;
+    --arrow-travel: 6.5%;
+    --arrow-corner: 30% / 10%;
+  }
+
+  .js .top:has(.tag-pages) .tag .key-print {
+    inset-inline: 5%;
+    letter-spacing: 0.02em;
+  }
+
+  .dial {
+    z-index: 1; /* The station picker opens above the knob. */
+    margin-left: 12%;
+    width: 76%;
+    --scale-height: clamp(56px, 16cqw, 82px);
+  }
+
+  /* Keep the original bevels and the reflected light at a fixed height.
+     Only the straight, dark middle of the glass grows with the title. */
+  .dial::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: -48.5cqw -7.5cqw -18cqw;
+    clip-path: inset(42.5cqw 0 12.4cqw);
+    border-image: var(--art) 575 794 182 62 fill / 57.5cqw 0 18.2cqw;
+  }
+
+  .readout { font-size: clamp(16px, 4.6cqw, 22px); letter-spacing: 0.01em; }
+  .marks { font-size: clamp(12px, 3.55cqw, 17px); }
+  .needle { width: max(2px, 0.5cqw); }
+  .needle::after { width: max(9px, 2.5cqw); height: max(9px, 2.5cqw); }
+  .m-3mo, .m-1h { display: none; }
+  .scale::before, .scale::after { inset-inline: -2.5%; }
+  .scale::before { background: repeating-linear-gradient(90deg, #f8deb8 0 0.75px, transparent 0.75px 1.5cqw); }
+
+  .bar .tuning .tiers {
+    position: static;
+    margin: 8.5cqw auto 0;
+    width: 72%;
+    --tier-step: clamp(23px, 6.6cqw, 31px);
+    height: calc(5 * var(--tier-step));
+  }
+  .tiers::before {
+    inset: 27.64cqw 4.11cqw 8cqw;
+    width: auto;
+    --x: 1040;
+    --y: 407;
+    --width: 386;
+    --height: 411;
+    mask-image: none;
+  }
+  .tiers .mount {
+    width: clamp(78px, 24cqw, 120px);
+    margin: 0;
+    --x: 1030;
+    --y: 456;
+    --width: 277;
+    --height: 287;
+  }
+  .knob { --x: 737; }
+  .knob::after {
+    --x: 807;
+    --y: 521;
+    inset: 22% 19.8% 25.65% 25.22%;
+    transform: rotate(calc(108deg + atan2((var(--i) - 3) * var(--tier-step), 22cqw)));
+  }
+  .tuning .tiers ul { width: 39cqw; height: 100%; }
+  .tier a { font-size: clamp(14px, 4.4cqw, 20px); gap: 2.2cqw; }
+  .tier a::before { width: max(8px, 2.35cqw); }
+}
+
+@container (max-width: 310px) {
+  .readout { min-height: 3.95em; }
+}
+
 .lamps {
   grid-area: lamps;
+  margin-left: 0.6rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1.25rem;
-  margin-left: 0.6rem;
   color: var(--ink-faint);
   font-size: 0.9rem;
 }
@@ -1036,19 +1378,6 @@ button:disabled {
   touch-action: pan-y;
 }
 
-.knob .turn, .knob .turn:hover, .knob .turn:active {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: none;
-  border-radius: inherit;
-  background: transparent;
-  box-shadow: none;
-  transform: none;
-  touch-action: none;
-  cursor: ns-resize;
-}
-
 .lamp {
   display: inline-flex;
   align-items: center;
@@ -1057,6 +1386,7 @@ button:disabled {
 
 .lamp::before {
   content: "";
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -1068,13 +1398,13 @@ button:disabled {
 }
 
 .lamp.age-d::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, var(--number));
+  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, #99520b);
   box-shadow: 0 0 5px 1px oklch(from var(--lamp-d) l c h / 0.65);
 }
 
 .lamp.age-M::before {
-  background: radial-gradient(circle at 40% 35%, var(--lamp-M), var(--string) 55%, oklch(from var(--string) calc(l - 0.2) c h));
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+  background: var(--lamp-M);
+  box-shadow: 0 0 5px #74baf9a0;
 }
 
 /* ---------- sort keys ---------- */
@@ -1088,8 +1418,7 @@ button:disabled {
   gap: 0.5rem 0.4rem;
 }
 
-.sort .label,
-.legend {
+.sort .label {
   margin-right: 0.5rem;
   color: var(--label);
   font: 0.68rem var(--legend);
@@ -1107,9 +1436,10 @@ button:disabled {
 
 .follows {
   margin: 1.1rem 0 0;
-  padding: 0;
-  border-top: 1px solid var(--groove);
-  box-shadow: inset 0 1px 0 var(--groove-hi);
+  padding: 0 clamp(6px, 1vw, 10px);
+  border-radius: 6px;
+  background: #10121770;
+  box-shadow: inset 0 2px 6px #0008, 0 1px #fff2;
   list-style: none;
 }
 
@@ -1172,12 +1502,12 @@ button:disabled {
 }
 
 .head.age-d::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, var(--number));
+  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, #99520b);
   box-shadow: 0 0 6px 1px oklch(from var(--lamp-d) l c h / 0.75), 0 0 14px oklch(from var(--lamp-d) l c h / 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
 .head.age-M::before {
-  background: radial-gradient(circle at 40% 35%, var(--lamp-M), var(--string) 55%, oklch(from var(--string) calc(l - 0.2) c h));
+  background: radial-gradient(circle at 40% 35%, var(--lamp-M), #5084ae 55%, #24354b);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -1190,7 +1520,7 @@ button:disabled {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 3px;
-  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  background: linear-gradient(108deg, #fff1, transparent 48%), linear-gradient(var(--cap-top), #36363b 55%, var(--cap-bottom) 95%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 1px var(--cap-edge), 0 2px 0 1px var(--cap-side),
     0 3px 0 1px var(--cap-deep), 0 5px 6px rgba(0, 0, 0, 0.45);
   color: var(--ink-soft);
@@ -1756,7 +2086,7 @@ input[type="checkbox"] {
   margin: 0;
   border: 1px solid var(--cap-edge);
   border-radius: 3px;
-  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  background: linear-gradient(108deg, #fff1, transparent 48%), linear-gradient(var(--cap-top), #36363b 55%, var(--cap-bottom) 95%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--cap-side), 0 2px 0 var(--cap-side), 0 3px 0 var(--cap-deep),
     0 4px 5px rgba(0, 0, 0, 0.45);
   cursor: pointer;
@@ -2117,7 +2447,7 @@ kbd {
   min-width: 1.5rem;
   padding: 0 0.35rem;
   border-radius: 3px;
-  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  background: linear-gradient(108deg, #fff1, transparent 48%), linear-gradient(var(--cap-top), #36363b 55%, var(--cap-bottom) 95%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 var(--cap-side), 0 2px 0 var(--cap-deep),
     0 3px 4px rgba(0, 0, 0, 0.4);
   color: var(--ink);
@@ -2171,29 +2501,6 @@ kbd {
   .sort .label {
     display: none;
   }
-
-  .dial-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.35rem;
-  }
-
-  .readout {
-    margin-left: 0;
-    text-align: left;
-  }
-
-  .scale {
-    height: 3.75rem;
-  }
-
-  .m-1h {
-    visibility: hidden;
-  }
-
-  .marks {
-    font-size: 0.55rem;
-  }
 }
 
 @media (min-width: 40.01rem) and (max-width: 48rem) {
@@ -2215,49 +2522,28 @@ kbd {
 }
 
 @media (max-width: 48rem) {
-  .tuning {
-    display: contents;
+  html:not(.js) .bar {
+    grid-template-columns: 1fr;
+    grid-template-areas: "tuning" "lamps" "sort";
   }
 
-  .dial .dial-toggle {
-    height: 2.75rem;
+  html:not(.js) .sort {
+    justify-content: flex-start;
   }
 
-  .lamps {
-    gap: 0.3rem 0.75rem;
+  .bar .lamps {
     margin: 0;
-    justify-content: center;
+    gap: 0.3rem 0.65rem;
+    font-size: clamp(0.68rem, 2.8vw, 0.87rem);
   }
 
-  .js .bar:not(:has(.dial-toggle[aria-expanded="true"])) .lamps {
-    display: none;
+  .lamp {
+    gap: 0.32em;
   }
 
-  .js .dial .dial-toggle {
-    display: inline-grid;
-    margin-left: auto;
-  }
-
-  .dial-head {
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .js .dial:not(:has(.dial-toggle[aria-expanded="true"])) .scale,
-  .js .dial:not(:has(.dial-toggle[aria-expanded="true"])) .readout {
-    display: none;
-  }
-
-  .dial .tag-title {
-    flex: 1 1 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .readout {
-    order: 1;
-    flex-basis: 100%;
-    text-align: left;
+  .js .sort select.compact {
+    width: clamp(4.6rem, 20vw, 7rem);
+    font-size: 0.9rem;
   }
 
   .follows {
@@ -2348,37 +2634,12 @@ kbd {
     padding-bottom: 1rem;
   }
 
-  .dial {
-    padding: 0.45rem 0.6rem 0.55rem;
-  }
-
-  .tag-title {
-    font-size: 1.22rem;
-  }
-
-  .readout {
-    font-size: 0.85rem;
-  }
-
-  .scale {
-    height: 4.5rem;
-  }
-
-  .marks {
-    font-size: 0.55rem;
-  }
-
   .follow {
     padding: 0.75rem 0 0.8rem 0.6rem;
   }
 
   .follow::before {
     left: -0.35rem;
-  }
-
-  .m-1h {
-    color: transparent;
-    text-shadow: none;
   }
 
   .sort .label {
