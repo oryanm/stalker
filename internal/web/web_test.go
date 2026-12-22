@@ -399,7 +399,11 @@ func TestPublicRoutes(t *testing.T) {
 		{"/static/tex/arrows-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-paged.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-paged-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
-		{"/static/tex/stripes.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/actions.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/slot-actions.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/slot-actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/logo.svg", http.StatusOK, "image/svg+xml", "no-cache"},
 		{"/static/tex/graphite.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/joint.svg", http.StatusOK, "image/svg+xml", "no-cache"},
 		{"/static/tex/joint-mobile.svg", http.StatusOK, "image/svg+xml", "no-cache"},
@@ -745,7 +749,8 @@ func TestAddForm(t *testing.T) {
 
 	// the home tag is implicit, so it is not prefilled
 	w = e.get("/add?tag=" + url.QueryEscape(model.HomeTag) + "&tier=bogus")
-	wantContains(t, w.Body.String(), `name="tags" value=""`, `<option value="1" selected>`)
+	wantContains(t, w.Body.String(), `name="tags" value=""`, `<option value="1" selected>`,
+		`title="Add a follow" aria-current="page">`)
 }
 
 func TestAddSingleCandidate(t *testing.T) {
@@ -1327,6 +1332,8 @@ func TestSettings(t *testing.T) {
 		`<input type="radio" name="sort" value="recent" checked>`,
 		`action="/import" enctype="multipart/form-data"`,
 		`<a href="/export.opml" hx-boost="false"`,
+		`<a class="settings" href="/settings" title="Settings" aria-current="page">`,
+		`<button type="button" data-keys`,
 	)
 	wantNotContains(t, body, `>Fine</a>`)
 

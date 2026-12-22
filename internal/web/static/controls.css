@@ -49,7 +49,7 @@
   flex: none;
 }
 
-html:not(.js) .actions .help, html:not(.js) .turn, .compact, .key-print, .tag-pages {
+html:not(.js) :is(.actions .help, .turn, .shortcuts), .compact, .key-print, .key-icon, .tag-pages {
   display: none;
 }
 
@@ -279,30 +279,5 @@ html:not(.js) .actions .help, html:not(.js) .turn, .compact, .key-print, .tag-pa
 
   .find input[type="search"] {
     padding-inline: 0.45rem;
-  }
-
-  .top .actions {
-    gap: 0.25rem;
-  }
-
-  .top {
-    column-gap: 0.35rem;
-  }
-
-  .top .brand {
-    font-size: 1rem;
-    letter-spacing: 0.06em;
-  }
-
-  .top .actions .help {
-    width: 2.3rem;
-  }
-
-  .top .actions a {
-    padding-inline: 0.35rem;
-  }
-
-  .top .live {
-    display: none;
   }
 }
