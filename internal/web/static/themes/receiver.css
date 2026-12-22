@@ -267,74 +267,10 @@ h3 {
   text-shadow: 0 0 6px oklch(from var(--lamp-h) l c h / 0.8);
 }
 
-.tags {
-  flex: 0 1 auto;
-  overflow-x: auto;
-  min-width: 0;
-  margin-left: auto;
-}
-
-.tags ul,
 .tiers ul {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* cassette-deck piano keys in a housing; a latched key drops behind the housing lip */
-.tags ul {
-  width: max-content;
-  min-width: 100%;
-  display: flex;
-  position: relative;
-  gap: 3px;
-  padding: 3px 3px 0;
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(oklch(from var(--editor-bg) calc(l - 0.07) c h), oklch(from var(--editor-bg) calc(l - 0.03) c h));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-
-.tags ul::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  height: 10px;
-  background: linear-gradient(oklch(from var(--editor-bg) calc(l + 0.06) c h), var(--plate) 40%);
-  box-shadow: 0 -1px 0 oklch(from var(--editor-bg) calc(l + 0.1) c h), 0 -4px 6px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-
-.tag {
-  position: relative;
-}
-
-/* the freshness lamp in each key's corner, riding down with it */
-.tag::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  z-index: 1;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  transition: transform 0.09s ease-out;
-  background: radial-gradient(circle at 40% 35%, var(--lamp-off), var(--cap-deep) 70%);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-}
-
-.tag.age-h::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-h) calc(l + 0.15) calc(c - 0.08) h), var(--lamp-h) 45%, var(--keyword));
-  box-shadow: 0 0 5px 1px oklch(from var(--lamp-h) l c h / 0.75), 0 0 12px oklch(from var(--lamp-h) l c h / 0.35);
-}
-
-.tag.age-d::before {
-  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, #99520b);
-  box-shadow: 0 0 5px 1px oklch(from var(--lamp-d) l c h / 0.7), 0 0 12px oklch(from var(--lamp-d) l c h / 0.3);
 }
 
 /* ---------- keys ---------- */
@@ -366,7 +302,8 @@ input[type="file"]::file-selector-button {
 .sort button:hover,
 button:hover,
 .button:hover,
-.controls .edit:hover {
+.controls .edit:hover,
+input[type="file"]::file-selector-button:hover {
   background: linear-gradient(var(--cap-hover-top), var(--cap-hover-bottom));
   color: var(--readout);
 }
@@ -439,7 +376,8 @@ button.danger:hover {
 .sort button:not(.selected):hover,
 button:not(.primary, .selected, .danger):hover,
 .button:not(.primary):hover,
-.controls .edit:hover {
+.controls .edit:hover,
+input[type="file"]::file-selector-button:hover {
   text-shadow: 0 0 3px oklch(from var(--readout) l c h / 0.9), 0 0 9px oklch(from var(--lit) l c h / 0.8),
     0 0 18px oklch(from var(--lit) l c h / 0.45);
 }
@@ -460,74 +398,6 @@ button:disabled {
   filter: saturate(0.6) brightness(0.92);
 }
 
-.tag a {
-  --k-top: oklch(from var(--editor-bg) calc(l + 0.14) c h);
-  --k-mid: oklch(from var(--editor-bg) calc(l + 0.1) c h);
-  --k-edge: oklch(from var(--editor-bg) calc(l + 0.18) c h);
-  --k-front: oklch(from var(--editor-bg) calc(l + 0.03) c h);
-  --k-foot: oklch(from var(--editor-bg) calc(l - 0.03) c h);
-  display: grid;
-  place-items: center;
-  min-width: 3.6rem;
-  width: max-content;
-  max-width: 14rem;
-  height: 3.6rem;
-  padding: 0 0.75rem 22px;
-  border-radius: 2px 2px 0 0;
-  /* flat top face, a bright bevel, then the angled front face */
-  background: linear-gradient(var(--k-top), var(--k-mid) 62%, var(--k-edge) 62.5%, var(--k-front) 64.5%, var(--k-foot));
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.05), inset -1px 0 0 rgba(0, 0, 0, 0.3);
-  font-family: var(--emoji);
-  font-size: 1.35rem;
-  line-height: 1;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.09s ease-out;
-  user-select: none;
-}
-
-.tag a:focus-visible {
-  outline-offset: -3px;
-}
-
-.tag a:hover {
-  --k-top: oklch(from var(--editor-bg) calc(l + 0.17) c h);
-  --k-mid: oklch(from var(--editor-bg) calc(l + 0.12) c h);
-}
-
-.tag a:active,
-.tag.active a {
-  --k-top: oklch(from var(--editor-bg) calc(l + 0.11) c h);
-  --k-mid: oklch(from var(--editor-bg) calc(l + 0.08) c h);
-  transform: translateY(11px);
-}
-
-/* :active also matches the key's list item, so the lamp drops with the cap as it is pressed */
-.tag:active::before,
-.tag.active::before {
-  transform: translateY(11px);
-}
-
-/* the latched key is lit from inside the housing */
-.tag.active a {
-  --k-top: oklch(from var(--editor-bg) calc(l + 0.13) calc(c + 0.035) h);
-  --k-mid: oklch(from var(--editor-bg) calc(l + 0.1) calc(c + 0.03) h);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.05), inset -1px 0 0 rgba(0, 0, 0, 0.3),
-    inset 0 0 14px 1px oklch(from var(--lit) l c h / 0.32), inset 0 1px 0 oklch(from var(--lit-hi) l c h / 0.45);
-}
-
-.tag a .face {
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  filter: saturate(0.85);
-}
-
-.tag.active a .face {
-  filter: drop-shadow(0 0 6px oklch(from var(--lit) l c h / 0.55));
-}
-
 .actions {
   display: flex;
   align-items: center;
@@ -535,7 +405,7 @@ button:disabled {
   margin-left: auto;
 }
 
-.tags ~ .actions {
+.tag-deck ~ .actions {
   margin-left: 0;
 }
 
@@ -556,8 +426,8 @@ button:disabled {
 /* Cassette: one physical housing, with the moving parts sampled from the
    same artwork. All percentage positions refer to the uncropped faceplate.
    design/receiver/build-plates.py makes the images and prints the --slot sizes.
-   The tag strip stays in the header for Classic and for secondary pages. */
-.faceplate:has(.tuning) {
+   Pages without the dial set the same keys in the header, at the phone's size. */
+.faceplate {
   --art: url("../tex/cassette.webp");
   --joint: url("../tex/joint.svg");
   --stripes: url("../tex/stripes.webp");
@@ -665,83 +535,91 @@ button:disabled {
   top: calc(100% + 100cqw * var(--slot-y) / var(--w));
   width: calc(100% * var(--slot-width) / var(--w));
   height: calc(100cqw * var(--slot-height) / var(--w));
+}
+
+.tags {
   overflow: auto hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
-.faceplate:has(.tuning) .tags ul {
-  width: 100%;
+.tags ul {
+  display: flex;
   height: 100%;
+  margin: 0;
   padding: 0;
-  gap: 0;
-  overflow: visible;
-  background: none;
-  box-shadow: none;
-}
-
-.faceplate:has(.tuning) .tags ul::after {
-  content: none;
+  list-style: none;
 }
 
 /* Five slots. The faceplate already holds five blank keys, and each tag covers
    one. keys.webp has the same key twice, raised and then pressed, so a pressed
    key sinks without changing shape. */
-.faceplate:has(.tuning) .tag {
+.tag {
   --press: 0%;
   position: relative;
   isolation: isolate;
   flex: 0 0 20%;
   min-width: 0;
-  max-width: none;
   height: 100%;
   scroll-snap-align: start;
   border-radius: var(--key-corner);
   background: var(--keys) 0 0 / 200% 100%;
 }
 
-.faceplate:has(.tuning) .tag:is(.active, :active) {
+.tag:is(.active, :active) {
   --press: var(--key-travel);
   background-position: 100% 0;
 }
 
-.faceplate:has(.tuning) .tag a {
+.tag a {
   display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: none;
   height: 100%;
-  padding: 0;
   border-radius: inherit;
   color: #ece9e2;
   font: 600 max(10px, 1.24cqw)/1 var(--narrow);
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  background: none;
-  box-shadow: none;
-  transform: none;
+  text-decoration: none;
+  user-select: none;
 }
 
-.faceplate:has(.tuning) .tag:hover {
+.tag a:focus-visible {
+  outline-offset: -3px;
+}
+
+.tag:hover {
   filter: brightness(1.1);
 }
 
-.faceplate:has(.tuning) .tag .face,
-.faceplate:has(.tuning) .tag:not(.age-h, .age-d)::before {
+.tag .face {
   display: none;
 }
 
-.faceplate:has(.tuning) .tag::before {
+/* the freshness lamp in each key's corner, riding down with it */
+.tag:is(.age-h, .age-d)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
   top: calc(17.5% + var(--press));
   right: 8%;
   width: max(4px, 0.5cqw);
   height: max(4px, 0.5cqw);
-  transform: none;
+  border-radius: 50%;
   pointer-events: none;
 }
 
+.tag.age-h::before {
+  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-h) calc(l + 0.15) calc(c - 0.08) h), var(--lamp-h) 45%, var(--keyword));
+  box-shadow: 0 0 5px 1px oklch(from var(--lamp-h) l c h / 0.75), 0 0 12px oklch(from var(--lamp-h) l c h / 0.35);
+}
+
+.tag.age-d::before {
+  background: radial-gradient(circle at 40% 35%, oklch(from var(--lamp-d) calc(l + 0.15) calc(c - 0.06) h), var(--lamp-d) 45%, #99520b);
+  box-shadow: 0 0 5px 1px oklch(from var(--lamp-d) l c h / 0.7), 0 0 12px oklch(from var(--lamp-d) l c h / 0.3);
+}
+
 /* Ink on the plastic. The blend lets the grain and shading show through. */
-.faceplate:has(.tuning) .tag .key-print {
+.tag .key-print {
   position: absolute;
   top: calc(18% + var(--press));
   inset-inline: 11%;
@@ -770,13 +648,13 @@ button:disabled {
   padding-block: 0.08em;
 }
 
-.faceplate:has(.tuning) .tag:is(.active, :active) a {
+.tag:is(.active, :active) a {
   color: #160700;
 }
 
 /* With more than five tags, a wider slot covers the one on the faceplate. It
    steps down at each end to a shorter arrow key. */
-.js .faceplate:has(.tuning):has(.tag-pages) {
+.js .faceplate:has(.tag-pages) {
   --paged: url("../tex/slot-paged.webp");
   --stripes-x: 189;
   --paged-x: 342;
@@ -792,18 +670,21 @@ button:disabled {
   --arrow-corner: 30% / 15%;
 }
 
-.js .top:has(+ main .tuning) .tag-pages {
+.js .tag-pages {
   display: block;
   position: absolute;
   z-index: 1;
+  background: var(--paged) 0 0 / 100% 100%;
+}
+
+.faceplate:has(.tuning) .tag-pages {
   left: calc(100% * var(--paged-x) / var(--w));
   top: calc(100% + 100cqw * var(--paged-y) / var(--w));
   width: calc(100% * var(--paged-width) / var(--w));
   height: calc(100cqw * var(--paged-height) / var(--w));
-  background: var(--paged) 0 0 / 100% 100%;
 }
 
-.top:has(+ main .tuning) .tag-pages button {
+.tag-pages button {
   --press: 0%;
   --inset: calc(100% * var(--arrow-x) / var(--paged-width));
   position: absolute;
@@ -823,12 +704,12 @@ button:disabled {
   transition: none;
 }
 
-.top:has(+ main .tuning) .tag-pages button:last-child {
+.tag-pages button:last-child {
   left: auto;
   right: var(--inset);
 }
 
-.top:has(+ main .tuning) .tag-pages button::before {
+.tag-pages button::before {
   content: "";
   position: absolute;
   top: calc(44% + var(--press));
@@ -841,22 +722,22 @@ button:disabled {
   transform: translate(-28%, -50%) rotate(-45deg);
 }
 
-.top:has(+ main .tuning) .tag-pages button:last-child::before {
+.tag-pages button:last-child::before {
   transform: translate(-72%, -50%) rotate(135deg);
 }
 
-.top:has(+ main .tuning) .tag-pages button:focus-visible {
+.tag-pages button:focus-visible {
   outline-offset: -3px;
 }
 
 /* Extend the touch area to the edge of the cabinet. */
-.top:has(+ main .tuning) .tag-pages button::after {
+.tag-pages button::after {
   content: "";
   position: absolute;
   inset: -12% 0 -12% -1.6rem;
 }
 
-.top:has(+ main .tuning) .tag-pages button:last-child::after {
+.tag-pages button:last-child::after {
   inset: -12% -1.6rem -12% 0;
 }
 
@@ -864,24 +745,79 @@ button:disabled {
   cursor: default;
 }
 
-.top:has(+ main .tuning) .tag-pages button[aria-disabled="true"]::before {
+.tag-pages button[aria-disabled="true"]::before {
   opacity: 0.2;
 }
 
-.top:has(+ main .tuning) .tag-pages button:not([aria-disabled="true"]):hover {
+.tag-pages button:not([aria-disabled="true"]):hover {
   filter: brightness(1.15);
 }
 
-.top:has(+ main .tuning) .tag-pages button:not([aria-disabled="true"]):active {
+.tag-pages button:not([aria-disabled="true"]):active {
   --press: var(--arrow-travel);
   background-position: 100% 0;
 }
 
 /* The selected tag is out of view on this side. */
-.top:has(+ main .tuning) .tag-pages button.lit::before {
+.tag-pages button.lit::before {
   border-color: #ff8a1f;
   opacity: 1;
   filter: drop-shadow(0 0 0.12cqw #ffb35c) drop-shadow(0 0 0.35cqw #ff7a00);
+}
+
+/* Without the dial, the deck is a box in the header around the paged slot. It is
+   its own container, so the keys and arrows inside take the phone's artwork. */
+.faceplate:not(:has(.tuning)) .tag-deck {
+  display: block;
+  container-type: inline-size;
+  position: relative;
+  flex: 0 1 22rem;
+  min-width: 0;
+  margin-left: auto;
+  aspect-ratio: 1274 / 279;
+}
+
+.faceplate:not(:has(.tuning)) .tag-pages {
+  inset: 0;
+}
+
+.faceplate:not(:has(.tuning)) .tags {
+  position: absolute;
+  z-index: 1;
+  left: calc(100% * (var(--slot-x) - 131) / 1274);
+  top: calc(100% * (var(--slot-y) - 74) / 279);
+  width: calc(100% * var(--slot-width) / 1274);
+  height: calc(100% * var(--slot-height) / 279);
+}
+
+/* Up to five tags: the same part of the phone's faceplate, blank keys included. */
+.faceplate:not(:has(.tuning)) .tag-deck::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../tex/cassette-mobile.webp") 50% 11.385% / 120.565% auto;
+  mask: url("../tex/slot-paged-mobile.webp") 0 0 / 100% 100%;
+}
+
+.js .faceplate:not(:has(.tuning)) .tag-deck:has(.tag-pages)::before {
+  content: none;
+}
+
+@container (max-width: 760px) {
+  .faceplate .top:not(:has(+ main .tuning)) {
+    flex-wrap: wrap;
+  }
+
+  .faceplate:not(:has(.tuning)) .tag-deck {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
+  .tag-deck ~ .actions {
+    margin-left: auto;
+  }
 }
 
 /* The timeline is the existing logarithmic scale, printed on smoked glass. */
@@ -1174,7 +1110,7 @@ button:disabled {
 }
 
 @container (max-width: 600px) {
-  .top, .tuning {
+  .tag-deck > *, .tuning {
     --art: url("../tex/cassette-mobile.webp");
     --joint: url("../tex/joint-mobile.svg");
     --stripes: none;
@@ -1203,15 +1139,15 @@ button:disabled {
   }
 
   /* The keys are too narrow for an icon beside the name. */
-  .faceplate:has(.tuning) .tag a {
+  .tag a {
     font-size: clamp(9px, 3.1cqw, 16px);
     letter-spacing: 0.05em;
   }
-  .faceplate:has(.tuning) .tag .key-print { top: calc(23% + var(--press)); height: 26%; }
+  .tag .key-print { top: calc(23% + var(--press)); height: 26%; }
   .key-print svg { display: none; }
 
   /* The slot keeps its width here, so the tag keys narrow to fit the arrows. */
-  .js .faceplate:has(.tuning):has(.tag-pages) .top {
+  .js .tag-deck:has(.tag-pages) > * {
     --keys: url("../tex/keys-paged-mobile.webp");
     --slot-x: 220;
     --slot-width: 1095;
@@ -1229,7 +1165,7 @@ button:disabled {
     --arrow-corner: 30% / 10%;
   }
 
-  .js .top:has(.tag-pages) .tag .key-print {
+  .js .tag-deck:has(.tag-pages) .key-print {
     inset-inline: 5%;
     letter-spacing: 0.02em;
   }
@@ -2129,8 +2065,11 @@ label.radio {
   letter-spacing: 0;
 }
 
+/* The browser clips its button to the field, so leave room for the key's side and shadow. */
 input[type="file"] {
   max-width: 100%;
+  margin: 0 0 -12px -8px;
+  padding: 0 0 12px 8px;
   color: var(--ink-soft);
   font: 500 0.9rem var(--sans);
 }
@@ -2601,37 +2540,8 @@ kbd {
     padding: 0.35rem 0.55rem;
   }
 
-  .actions,
-  .tags ~ .actions {
+  .tag-deck ~ .actions {
     margin-left: auto;
-  }
-
-  .tags {
-    order: 3;
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-
-  .tag {
-    flex: 1 0 auto;
-    max-width: 14rem;
-  }
-
-  .tag a:active,
-  .tag.active a,
-  .tag:active::before,
-  .tag.active::before {
-    transform: translateY(6px);
-  }
-
-  .tags ul::after {
-    height: 6px;
-  }
-
-  .tag a {
-    width: 100%;
-    height: 2.85rem;
-    padding-bottom: 1rem;
   }
 
   .follow {

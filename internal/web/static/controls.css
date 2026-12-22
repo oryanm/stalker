@@ -53,6 +53,10 @@ html:not(.js) .actions .help, html:not(.js) .turn, .compact, .key-print, .tag-pa
   display: none;
 }
 
+.tag-deck {
+  display: contents;
+}
+
 .flash, .empty, .recent .post, .tag-title {
   overflow-wrap: anywhere;
 }
