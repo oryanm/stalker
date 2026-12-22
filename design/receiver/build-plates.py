@@ -1,0 +1,395 @@
+"""Build the Receiver faceplates and tag keys from the generated artwork.
+
+The artwork draws every key from a slightly different angle, so its pressed key
+cannot stand in for the others. This script takes the straightest key, uses it for
+every slot in both states, and sets the bank in a smaller slot. A second slot, for
+more than five tags, adds a shorter arrow key at each end.
+
+    uv run --with numpy,scipy,pillow design/receiver/build-plates.py [out-dir]
+
+It prints the coordinates that receiver.css needs.
+"""
+
+import pathlib
+import sys
+from multiprocessing import Pool
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import affine_transform, gaussian_filter, maximum_filter, zoom
+
+HERE = pathlib.Path(__file__).parent
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "../../internal/web/static/tex"
+
+PLATES = {
+    "": dict(
+        src="03-shared-housing.png",
+        slot=(257, 68, 2005, 355),  # inner edge of the original slot
+        stripes=(58, 118, 224, 212),
+        cut_from=216,
+        key=(958, 92, 1306, 347),
+        shear=5.5,
+        plain=(118, 218),  # rows of the key face with nothing moulded on them
+        lit=(630, 128, 953, 345),
+        lamp=(738, 74, 860, 108),
+        scale=0.75,
+        trim=34,
+        margin=(17, 4),
+        press=15,
+        wall=145,  # where the front wall starts in the finished cell
+        lamp_scale=0.72,
+        face=(24, 57, 109),  # plain rows of the finished key, then the end of its ridges
+        arrow=72,
+        paged_tag=261,
+    ),
+    "-mobile": dict(
+        src="03-shared-housing-mobile.png",
+        slot=(54, 84, 1490, 438),
+        stripes=None,
+        cut_from=200,
+        key=(644, 104, 918, 420),
+        shear=0,
+        plain=(132, 285),
+        lit=(362, 150, 640, 420),
+        lamp=(446, 88, 582, 126),
+        scale=0.9,
+        trim=52,
+        margin=(17, 4),
+        press=17,
+        wall=220,
+        lamp_scale=0.75,
+        face=(32, 110, 177),
+        arrow=70,
+        paged_tag=219,  # narrower, so the slot keeps its width and its gap to the edge
+    ),
+}
+ARROW_STEP = 0.85  # arrow key height against a tag key
+
+# Plain housing in the desktop artwork, used to fill both plates.
+PEBBLE = [(32, 212, 246, 372), (32, 44, 246, 116), (2018, 90, 2126, 372)]
+
+
+def smooth(n):
+    t = np.linspace(0, 1, n)
+    return t * t * (3 - 2 * t)
+
+
+def cut(img, at, count, axis, fade=14):
+    """Remove count rows or columns from at, crossfading the join."""
+    img = np.moveaxis(img, axis, 0)
+    a, b = img[: at + fade], img[at + count :]
+    w = smooth(fade).reshape(-1, *[1] * (img.ndim - 1))
+    joined = np.concatenate([a[:at], a[at:] * (1 - w) + b[:fade] * w, b[fade:]])
+    return np.moveaxis(joined, 0, axis)
+
+
+def blur(img, s):
+    return gaussian_filter(img, (s, s, 0), mode="nearest")
+
+
+def quilt(sources, h, w, rng, block=34, lap=12):
+    """Lay random blocks of real grain, joined along the least visible seam."""
+    out = np.zeros((h + block, w + block, 3))
+    step = block - lap
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            best = None
+            for _ in range(60):
+                s = sources[rng.integers(len(sources))]
+                sy, sx = (rng.integers(d - block + 1) for d in s.shape[:2])
+                p = s[sy : sy + block, sx : sx + block]
+                d = ((p - out[y : y + block, x : x + block]) ** 2).sum(2)
+                err = (d[:lap].sum() if y else 0) + (d[:, :lap].sum() if x else 0)
+                if best is None or err < best[0]:
+                    best = err, p, d
+            _, p, d = best
+            keep = np.ones((block, block))
+            for on, e, axis in ((x, d[:, :lap], 0), (y, d[:lap].T, 1)):
+                if not on:
+                    continue
+                c = e.copy()
+                for i in range(1, block):
+                    q = np.pad(c[i - 1], 1, constant_values=np.inf)
+                    c[i] += np.minimum(np.minimum(q[:-2], q[1:-1]), q[2:])
+                j = int(c[-1].argmin())
+                m = np.ones((block, block))
+                for i in range(block - 1, -1, -1):
+                    m[i, :j] = 0
+                    if i:
+                        lo = max(j - 1, 0)
+                        j = lo + int(c[i - 1, lo : j + 2].argmin())
+                keep = np.minimum(keep, m if axis == 0 else m.T)
+            k = keep[..., None]
+            o = out[y : y + block, x : x + block]
+            out[y : y + block, x : x + block] = p * k + o * (1 - k)
+    return out[:h, :w]
+
+
+def unlit(img):
+    """Take the lamp's glow off the grey housing. Orange light barely reaches blue."""
+    return img[..., 2:] * np.array([1.0, 0.985, 1.0])
+
+
+def clean_plate(art, c, rng):
+    """The housing with the slot and stripes filled in with its own grain."""
+    x0, y0, x1, y1 = c["slot"]
+    hole = np.zeros(art.shape[:2])
+    hole[y0 - 6 : y1 + 7, x0 - 8 : x1 + 9] = 1
+    if c["stripes"]:
+        a, b, d, e = c["stripes"]
+        hole[b:e, a:d] = 1
+    end = y1 + 24
+    art = art.copy()
+    art[:end] = unlit(art[:end])
+    known = (1 - hole)[..., None].copy()
+    known[end:] = 0
+    near, far = blur(known, 26), blur(known, 110)
+    low = (blur(art * known, 26) + 0.02 * blur(art * known, 110)) / (near + 0.02 * far + 1e-9)
+    low = blur(low, 8)
+    src = np.asarray(Image.open(HERE / PLATES[""]["src"]).convert("RGB")).astype(float)
+    grain = [unlit(src - blur(src, 9))[b:e, a:d] for a, b, d, e in PEBBLE]
+    fill = low.copy()
+    fill[:end] += 1.25 * quilt(grain, end, art.shape[1], rng)
+    m = gaussian_filter(hole, 2.5)[..., None]
+    m = np.maximum(m, hole[..., None])
+    return art * (1 - m) + fill * m
+
+
+def rim_box(art, c, w, h):
+    """The slot's own rim at a new size, around an empty well."""
+    x0, y0, x1, y1 = c["slot"]
+    pad, k = 6, 46
+    s = art[y0 - pad : y1 + pad, x0 - pad : x1 + pad]
+    W, H = w + 2 * pad, h + 2 * pad
+    mid = s.shape[1] * 3 // 4  # clear of the orange glow
+    n = W - 2 * k
+    top = s[:k, mid - n // 2 :][:, :n] if mid + n // 2 < s.shape[1] - k else s[:k, -k - n : -k]
+    bot = s[-k:, mid - n // 2 :][:, :n] if mid + n // 2 < s.shape[1] - k else s[-k:, -k - n : -k]
+    v = H - 2 * k
+    m = s.shape[0] // 2 - v // 2
+    out = np.zeros((H, W, 3))
+    out[:k, :k], out[:k, -k:], out[-k:, :k], out[-k:, -k:] = s[:k, :k], s[:k, -k:], s[-k:, :k], s[-k:, -k:]
+    out[:k, k:-k], out[-k:, k:-k] = top, bot
+    f = 16  # ease the corners into the straight runs
+    t = smooth(f)[None, :, None]
+    for rows in (slice(0, k), slice(-k, None)):
+        out[rows, k : k + f] = s[rows, k : k + f] * (1 - t) + out[rows, k : k + f] * t
+        out[rows, -k - f : -k] = out[rows, -k - f : -k] * (1 - t) + s[rows, -k - f : -k] * t
+    out[k:-k, :k], out[k:-k, -k:] = s[m : m + v, :k], s[m : m + v, -k:]
+    yy, xx = np.mgrid[:H, :W]
+
+    def inside(inset, r):
+        dx = np.maximum(np.abs(xx - (W - 1) / 2) - (W / 2 - inset - r), 0)
+        dy = np.maximum(np.abs(yy - (H - 1) / 2) - (H / 2 - inset - r), 0)
+        return np.clip(r - np.hypot(dx, dy) + 0.5, 0, None)
+
+    # Drop the colour that the lamp and keys threw on the walls.
+    out = np.where(inside(pad - 1, 30)[..., None] > 0, out.min(2, keepdims=True), unlit(out))
+    deep = np.clip(inside(pad + 7, 24) / 5, 0, 1)[..., None]
+    well = np.array([3, 3, 5.0]) + 9 * np.exp(-np.maximum(yy - pad - 6, 0) / 9)[..., None]
+    out = out * (1 - deep) + well * deep
+    alpha = np.clip(inside(0, 36) / 5, 0, 1)[..., None]
+    return out, alpha, pad
+
+
+def key_master(art, c):
+    x0, y0, x1, y1 = c["key"]
+    k = art[y0:y1, x0:x1]
+    h = k.shape[0]
+    if c["shear"]:
+        k = np.stack(
+            [affine_transform(k[..., i], [[1, 0], [c["shear"] / h, 1]], (0, -c["shear"] / 2), order=3, mode="nearest") for i in range(3)], 2
+        )
+    k = np.clip(k, 0, 255)
+    k[..., 0] = np.minimum(k[..., 0], k[..., 1])  # orange spill from the next key
+    s = c["scale"]
+    k = np.stack([zoom(gaussian_filter(k[..., i], 0.3), s, order=3) for i in range(3)], 2)
+    a, b = (round((v - y0) * s) for v in c["plain"])
+    return np.clip(cut(k, (a + b - c["trim"]) // 2 - 7, c["trim"], 0), 0, 255)
+
+
+def paint_orange(key, art, c):
+    """Give the same key the tones of the artwork's orange plastic."""
+    x0, y0, x1, y1 = c["lit"]
+    lum = np.array([0.2, 0.35, 0.45])
+    ref = art[y0:y1, x0:x1].reshape(-1, 3)
+    ref = ref[ref.max(1) > 24]
+    ref = ref[np.argsort(ref @ lum)]
+    n = len(ref) // 512
+    ramp = ref[: n * 512].reshape(512, n, 3).mean(1)
+    ramp = gaussian_filter(ramp, (5, 0), mode="nearest")
+    v = key @ lum
+    # Match a few points only. Matching every tone turns faint grain into stains.
+    q = np.array([0, 0.12, 0.5, 0.93, 0.985, 1])
+    tones = np.quantile(v[key.max(2) > 24], q)
+    q = np.interp(v, tones, q) * 511
+    out = np.stack([np.interp(q, np.arange(512), ramp[:, i]) for i in range(3)], 2)
+    dark = tones[1]
+    fade = np.clip(v / dark, 0, 1)[..., None] ** 0.8
+    out = np.where(v[..., None] < dark, ramp[int(0.12 * 511)] * fade, out)
+    base = gaussian_filter(v, 5)
+    grain = np.clip((v - base) / np.maximum(base, 20), -0.12, 0.3)[..., None]
+    return out * (1 + 0.5 * grain) + 55 * np.maximum(grain, 0) * np.array([0.3, 1, 0.7])
+
+
+def cell(key, w, h, top):
+    yy = np.arange(h)[:, None, None]
+    out = np.zeros((h, w, 3)) + np.array([3, 3, 5.0]) + 9 * np.exp(-yy / 9)
+    kh, kw = key.shape[:2]
+    kh = min(kh, h - top)
+    x = (w - kw) // 2
+    key = key[:kh]
+    m = np.clip(np.minimum(np.arange(kw), np.arange(kw)[::-1]) / 5, 0, 1)[None, :, None]
+    m = m * np.clip(np.arange(kh) / 4, 0, 1)[:, None, None]
+    out[top : top + kh, x : x + kw] = key * m + out[top : top + kh, x : x + kw] * (1 - m)
+    return out
+
+
+def narrow(key, w):
+    return cut(key, w // 2 - 7, key.shape[1] - w, 1)
+
+
+def arrow_key(key, c, less):
+    """A shorter, narrower key in plain charcoal, without the ridges."""
+    lo, hi, end = c["face"]
+    k, n = key.copy(), hi - lo
+    for r in range(hi, end + 8):  # mirror the plain face so that its grain runs on
+        t = (r - lo) % (2 * n)
+        f = max(0, (r - end) / 8)
+        k[r] = key[lo + min(t, 2 * n - 1 - t)] * (1 - f) + key[r] * f
+    k = narrow(cut(k, 26, less, 0), c["arrow"])
+    v = k @ np.array([0.2, 0.35, 0.45])
+    h, w = v.shape
+    g = 60 * (v / np.median(v[h // 5 : h // 3, w // 3 : -w // 3])) ** 0.8
+    g = np.where(g > 120, 120 + (g - 120) * 0.5, g)
+    return g[..., None] * np.array([0.98, 0.99, 1.05])
+
+
+def sink(key, c, w, h, top):
+    """Push a key straight down: less front wall, more shade from the lip."""
+    d = c["press"]
+    out = cell(key, w, h, top + d)
+    y = np.arange(h)[:, None, None] - top - d
+    x = np.arange(w)[None, :, None]
+    side = np.minimum(x, w - 1 - x) - 4
+    out *= 0.95 - 0.6 * np.exp(-((np.maximum(y, 0) / 15) ** 1.3))
+    out *= 1 - 0.85 * np.exp(-((np.maximum(side, 0) / 6) ** 1.5))
+    out *= 1 - 0.85 * np.clip((np.arange(h)[:, None, None] - (c["wall"] + d - 9)) / 10, 0, 1)
+    return out
+
+
+def pressed(key, art, c, w, h, top):
+    """A sunk key with the lamp lit above it."""
+    out, d = sink(key, c, w, h, top), c["press"]
+    x0, y0, x1, y1 = c["lamp"]
+    s = c["lamp_scale"]
+    lamp = np.clip(np.stack([zoom(art[y0:y1, x0:x1, i], s, order=3) for i in range(3)], 2), 0, 255)
+    lh, lw = lamp.shape[:2]
+    ly, lx = max((top + d - lh) // 2 + 2, 0), (w - lw) // 2
+    fx = np.clip(np.minimum(np.arange(lw), np.arange(lw)[::-1]) / 12, 0, 1)
+    fy = np.clip(np.minimum(np.arange(lh), np.arange(lh)[::-1]) / 4, 0, 1)
+    m = (fy[:, None] * fx[None])[..., None]
+    box = out[ly : ly + lh, lx : lx + lw]
+    out[ly : ly + lh, lx : lx + lw] = np.maximum(lamp * m, box * (1 - m))
+    yy, xx = np.mgrid[:h, :w]
+    r = np.hypot((xx - w / 2) / (w * 0.24), (yy - ly - lh / 2) / (h * 0.15))
+    glow = np.exp(-r * r)[..., None] * np.array([150, 62, 4.0])
+    return 255 - (255 - np.clip(out, 0, 255)) * (1 - glow / 255)
+
+
+def paged_slot(plate, art, c, h, old_w):
+    """A slot with a lower one at each end for the arrows, over the plate's own slot."""
+    y0, slot_h, W = c["slot"][1], h + 6, plate.shape[1]
+    edge, aw, ah = 9, c["arrow"], round(h * ARROW_STEP)
+    plate, alpha = plate.copy(), np.zeros(plate.shape[:2] + (1,))
+    _, old, pad = rim_box(art, c, old_w, slot_h)
+    ox = (W - old_w) // 2
+    alpha[y0 - pad : y0 + slot_h + pad, ox - pad : ox + old_w + pad] = old
+    alpha[..., 0] = gaussian_filter(maximum_filter(alpha[..., 0], 7), 1)
+
+    def put(rim, m, x, y):
+        at = slice(y, y + rim.shape[0]), slice(x, x + rim.shape[1])
+        plate[at] = rim * m + plate[at] * (1 - m)
+        alpha[at] = np.maximum(alpha[at], m)
+
+    main_w = 5 * c["paged_tag"] + 2 * edge
+    mx = (W - main_w) // 2
+    rim, m, _ = rim_box(art, c, main_w, slot_h)
+    put(rim, m, mx - pad, y0 - pad)
+    sy, lx = y0 + (h - ah) // 2, mx - aw
+    rim, m, _ = rim_box(art, c, aw + 160, ah + 6)
+    n = mx + 7 - (lx - pad)  # end just inside the main slot's wall, which opens it up
+    fade = np.clip((n - np.arange(n)) / 5, 0, 1)[None, :, None]
+    put(rim[:, :n], m[:, :n] * fade, lx - pad, sy - pad)
+    put(rim[:, -n:], m[:, -n:] * fade[:, ::-1], W - (lx - pad) - n, sy - pad)
+
+    x, y = lx - pad - 4, y0 - pad - 4
+    w, bh = W - 2 * x, slot_h + 2 * pad + 8
+    img = np.concatenate([plate, alpha * 255], 2)[y : y + bh, x : x + w]
+    return img, dict(box=(x, y, w, bh), arrow=(lx + edge - x, sy + 3 - y, aw, ah), keys=(mx + edge, 5 * c["paged_tag"]))
+
+
+def save(img, name):
+    im = Image.fromarray(np.clip(img + 0.5, 0, 255).astype("uint8"))
+    im.save(OUT / name, quality=90, method=6)
+
+
+def build(suffix):
+    c = PLATES[suffix]
+    art = np.asarray(Image.open(HERE / c["src"]).convert("RGB")).astype(float)
+    rng = np.random.default_rng(7)
+    key = key_master(art, c)
+    lit = paint_orange(key, art, c)
+    top, bottom = c["margin"]
+    w, h = key.shape[1], key.shape[0] + top + bottom
+    up, down = cell(key, w, h, top), pressed(lit, art, c, w, h, top)
+
+    x0, y0, x1, y1 = c["slot"]
+    edge = 9
+    slot_w, slot_h = 5 * w + 2 * edge, h + 6
+    removed = (y1 - y0) - slot_h
+    plate = cut(clean_plate(art, c, rng), c["cut_from"], removed, 0)
+    H, W = plate.shape[:2]
+    blank = plate.copy()
+    if c["stripes"]:  # their own sprite, since the space beside the slot varies
+        a, b, d, e = c["stripes"]
+        patch = art[b:e, a:d]
+        m = gaussian_filter((patch[..., 0] - patch[..., 2] > 50).astype(float), 0.8)
+        m = np.clip(m * 1.6, 0, 1)[..., None]
+        y, x = np.nonzero(m[..., 0] > 0.5)
+        at = slice(y.min() - 3, y.max() + 4), slice(x.min() - 3, x.max() + 4)
+        save(np.concatenate([patch, m * 255], 2)[at], f"stripes{suffix}.webp")
+    sx = (W - slot_w) // 2
+    rim, alpha, pad = rim_box(art, c, slot_w, slot_h)
+    box = plate[y0 - pad : y0 + slot_h + pad, sx - pad : sx + slot_w + pad]
+    box[:] = rim * alpha + box * (1 - alpha)
+    kx, ky = sx + edge, y0 + 3
+    # The same corner radius as .tag in receiver.css, clear of the slot's corners.
+    yy, xx = np.mgrid[:h, :w] + 0.5
+    r = 26
+    dx, dy = (np.maximum(np.abs(v - n / 2) - n / 2 + r, 0) for v, n in ((xx, w), (yy, h)))
+    m = np.clip(r - np.hypot(dx, dy) + 0.5, 0, 1)[..., None]
+    for i in range(5):
+        box = plate[ky : ky + h, kx + i * w : kx + (i + 1) * w]
+        box[:] = up * m + box * (1 - m)
+    save(plate, f"cassette{suffix}.webp")
+    save(np.concatenate([up, down], 1), f"keys{suffix}.webp")
+
+    less = h - round(h * ARROW_STEP)
+    short = dict(c, press=round(c["press"] * ARROW_STEP), wall=c["wall"] - less)
+    arrow = arrow_key(key, c, less)
+    size = c["arrow"], h - less, top
+    save(np.concatenate([cell(arrow, *size), sink(arrow, short, *size)], 1), f"arrows{suffix}.webp")
+    if c["paged_tag"] != w:
+        k, size = narrow(key, c["paged_tag"]), (c["paged_tag"], h, top)
+        lit = paint_orange(k, art, c)
+        save(np.concatenate([cell(k, *size), pressed(lit, art, c, *size)], 1), f"keys-paged{suffix}.webp")
+    img, paged = paged_slot(blank, art, c, h, slot_w)
+    save(img, f"slot-paged{suffix}.webp")
+    print(suffix or "desktop", "paged", paged)
+    print(suffix or "desktop", dict(w=W, h=H, removed=removed, keys=(kx, ky, 5 * w, h), press=c["press"], slot=(sx, y0, slot_w, slot_h)))
+
+
+if __name__ == "__main__":
+    with Pool(len(PLATES)) as pool:
+        pool.map(build, PLATES)
