@@ -403,12 +403,15 @@
 
   // The tags stay where they were scrolled to. They move only to reveal a newly
   // selected tag that is out of view, such as one chosen from the keyboard.
+  var currentTags = null;
   var tagScroll = 0;
   var shownTag = null;
 
   function setupTags() {
     var tags = document.querySelector(".tags");
-    if (!tags) return;
+    if (!tags || tags === currentTags) return;
+    currentTags = tags;
+    latchCurrent();
     tags.scrollLeft = tagScroll * tags.clientWidth;
     tags.addEventListener("scroll", function () {
       tagScroll = tags.scrollLeft / tags.clientWidth;
@@ -421,6 +424,7 @@
         tags.scrollBy({ left: Number(button.dataset.page) * tags.clientWidth });
       });
     });
+    showActiveTag();
   }
 
   function showActiveTag() {
@@ -527,7 +531,8 @@
     document.querySelectorAll(".tag, .tier").forEach(function (item) {
       item.classList.toggle("active", !!item.querySelector("a[aria-current]"));
     });
-    document.querySelector(".tiers").style.removeProperty("--i");
+    var tiers = document.querySelector(".tiers");
+    if (tiers) tiers.style.removeProperty("--i");
   }
 
   function tuneNewest() {
@@ -536,15 +541,13 @@
 
   // on load the needle sweeps from the left end to the newest station
   function powerOn() {
+    setupTags();
     var dial = document.querySelector("[data-dial]");
     if (dial === currentDial) return;
     currentDial = dial;
     tuned = null;
     stations = [];
     if (!dial) return;
-    latchCurrent();
-    setupTags();
-    showActiveTag();
     setupScale(dial);
     setupFilter(dial);
     var knob = document.querySelector(".turn");

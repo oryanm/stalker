@@ -23,6 +23,7 @@
 <a class="brand" href="/">stalker</a>
 <span class="live" title="Lit while live updates are coming in">live</span>
 {{- with .Tabs}}
+<div class="tag-deck">
 {{- if gt (len .) 5}}
 <div class="tag-pages">
 <button type="button" data-page="-1" aria-label="Previous tags" aria-controls="tags">‹</button>
@@ -36,6 +37,7 @@
 {{- end}}
 </ul>
 </nav>
+</div>
 {{- end}}
 <nav class="actions" aria-label="Actions">
 <a class="add" href="{{.AddURL}}" title="Add a follow"><span class="face"><span aria-hidden="true">+</span> Add</span></a>
