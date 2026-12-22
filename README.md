@@ -1,13 +1,11 @@
 # stalker
 
-A personal, self-hosted follow tracker in the spirit of [Fraidycat](https://fraidyc.at). You follow blogs, YouTube channels,
-subreddits and anything else with an RSS, Atom or JSON feed, and stalker shows each follow as one row: its icon, when it last
-posted, a sparkline of its activity and the titles of its latest posts. Follows are grouped by tag and by how closely you watch them
-(importance tiers), so a quiet friend's blog is not buried under a busy news site.
+A personal, self-hosted RSS feed tracker in the spirit of [Fraidycat](https://fraidyc.at). Follow blogs, YouTube channels,
+subreddits and anything else with an RSS, Atom or JSON feed. Follows are grouped by tag and by how closely you watch them, so a quiet friend's blog is not buried under a busy news site.
 
-It is a single Go binary with an embedded SQLite database and a server-rendered UI (htmx, live updates over SSE). It is built
-for one user on a small VPS behind a TLS reverse proxy, with HTTP basic auth. OPML import and export use Fraidycat's format, so
-you can move your follows in both directions.
+It is a single Go binary with an embedded SQLite database and a server-rendered UI (htmx, live updates over SSE).
+
+https://github.com/user-attachments/assets/6d94efb1-ae82-470a-ab4f-e5d35cc09037
 
 ## Quick start
 
