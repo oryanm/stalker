@@ -124,4 +124,4 @@ Env overrides: `STALKER_ADDR`, `STALKER_DB`, `STALKER_USERNAME` (default `stalke
 (outbound requests may reach loopback and private networks), `TZ`.
 `serve` refuses to start without a password unless `STALKER_NO_AUTH=1`. Graceful shutdown on SIGINT/SIGTERM (stop poller, drain
 HTTP with a 10s timeout). Deployment files: multi-stage `Dockerfile` (CGO_ENABLED=0, static binary, non-root, `/data` volume),
-`docker-compose.yml`, `README.md` (including a Caddy reverse proxy snippet).
+`docker-compose.yml`, `DEPLOYMENT.md` (including a Caddy reverse proxy snippet).
