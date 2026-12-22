@@ -404,6 +404,8 @@ func TestPublicRoutes(t *testing.T) {
 		{"/static/tex/scale.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/scale-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/needle.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/knob.webp", http.StatusOK, "image/webp", "no-cache"},
+		{"/static/tex/knob-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-actions.webp", http.StatusOK, "image/webp", "no-cache"},
 		{"/static/tex/slot-actions-mobile.webp", http.StatusOK, "image/webp", "no-cache"},
